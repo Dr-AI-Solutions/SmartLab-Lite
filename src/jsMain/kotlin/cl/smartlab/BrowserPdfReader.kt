@@ -1,0 +1,293 @@
+package cl.smartlab
+
+import kotlinx.browser.document
+import kotlinx.browser.window
+import org.khronos.webgl.ArrayBuffer
+import org.khronos.webgl.Uint8Array
+import org.w3c.dom.DragEvent
+import org.w3c.dom.HTMLInputElement
+import org.w3c.dom.HTMLTextAreaElement
+import org.w3c.dom.events.Event
+import org.w3c.files.File
+import org.w3c.files.FileList
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.coroutines.suspendCoroutine
+import kotlin.js.Promise
+import kotlin.math.abs
+
+data class PdfExtractionResult(
+    val fileName: String,
+    val pageCount: Int,
+    val text: String,
+    val error: String? = null
+)
+
+internal data class PositionedTextItem(
+    val text: String,
+    val x: Double,
+    val y: Double,
+    val width: Double
+)
+
+/**
+ * Lector de archivos PDF 100% en navegador mediante pdfjs-dist (v3.11.174).
+ * Procesa todos los archivos de la selección como lotes independientes y ordena los fragmentos
+ * de texto por coordenadas (Y descendente, X ascendente) para reconstruir filas tabulares limpias.
+ */
+object BrowserPdfReader {
+
+    private var workerConfigured = false
+
+    private fun ensurePdfJs(): dynamic {
+        val pdfjsLib = js("require('pdfjs-dist/legacy/build/pdf.js')")
+        if (!workerConfigured) {
+            val workerSrc = js("require('pdfjs-dist/legacy/build/pdf.worker.min.js')")
+            pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc
+            workerConfigured = true
+        }
+        return pdfjsLib
+    }
+
+    /**
+     * Procesa todos los N archivos PDF de la selección de forma independiente sin detenerse en el primero.
+     */
+    suspend fun extractTextFromFiles(files: List<File>): List<PdfExtractionResult> {
+        val pdfFiles = files.filter {
+            it.name.endsWith(".pdf", ignoreCase = true) || it.type == "application/pdf"
+        }
+        val results = ArrayList<PdfExtractionResult>(pdfFiles.size)
+        for (file in pdfFiles) {
+            val res = try {
+                extractTextFromFile(file)
+            } catch (t: Throwable) {
+                PdfExtractionResult(
+                    fileName = file.name,
+                    pageCount = 0,
+                    text = "",
+                    error = t.message ?: "Error al leer PDF"
+                )
+            }
+            results.add(res)
+        }
+        return results
+    }
+
+    suspend fun extractTextFromFile(file: File): PdfExtractionResult {
+        val pdfjsLib = ensurePdfJs()
+        val arrayBuffer: ArrayBuffer = awaitPromise(file.asDynamic().arrayBuffer().unsafeCast<Promise<ArrayBuffer>>())
+        val uint8Data = Uint8Array(arrayBuffer)
+
+        val loadingParams = js("({})")
+        loadingParams.data = uint8Data
+        loadingParams.useSystemFonts = true
+
+        val loadingTask = pdfjsLib.getDocument(loadingParams)
+        val pdfDoc = awaitPromise<dynamic>(loadingTask.promise.unsafeCast<Promise<dynamic>>())
+        val numPages = (pdfDoc.numPages as Number).toInt()
+
+        val pagesBuilder = StringBuilder()
+        for (pageNumber in 1..numPages) {
+            val page = awaitPromise<dynamic>(pdfDoc.getPage(pageNumber).unsafeCast<Promise<dynamic>>())
+            val textContent = awaitPromise<dynamic>(page.getTextContent().unsafeCast<Promise<dynamic>>())
+            val rawItems = textContent.items.unsafeCast<Array<dynamic>>()
+
+            val positioned = ArrayList<PositionedTextItem>(rawItems.size)
+            for (item in rawItems) {
+                val str = (item.str as? String) ?: continue
+                if (str.isBlank()) continue
+                val transform = item.transform.unsafeCast<Array<Number>>()
+                val x = transform[4].toDouble()
+                val y = transform[5].toDouble()
+                val width = (item.width as? Number)?.toDouble() ?: 0.0
+                positioned.add(PositionedTextItem(text = str, x = x, y = y, width = width))
+            }
+
+            val pageText = reconstructTabularLines(positioned)
+            if (pageText.isNotBlank()) {
+                if (pagesBuilder.isNotEmpty()) pagesBuilder.append('\n')
+                pagesBuilder.append(pageText)
+            }
+        }
+
+        return PdfExtractionResult(
+            fileName = file.name,
+            pageCount = numPages,
+            text = pagesBuilder.toString()
+        )
+    }
+
+    /**
+     * Reconstruye filas ordenando primero por coordenada Y descendente (arriba hacia abajo)
+     * con tolerancia para desalineaciones leves de la misma fila, y luego por X ascendente.
+     */
+    internal fun reconstructTabularLines(items: List<PositionedTextItem>): String {
+        if (items.isEmpty()) return ""
+
+        val sortedByY = items.sortedWith(
+            Comparator { a, b ->
+                val yDiff = b.y.compareTo(a.y)
+                if (yDiff != 0) yDiff else a.x.compareTo(b.x)
+            }
+        )
+
+        val rows = ArrayList<MutableList<PositionedTextItem>>()
+        val yTolerance = 3.2
+
+        for (item in sortedByY) {
+            val lastRow = rows.lastOrNull()
+            if (lastRow != null && abs(lastRow[0].y - item.y) <= yTolerance) {
+                lastRow.add(item)
+            } else {
+                rows.add(mutableListOf(item))
+            }
+        }
+
+        val lines = ArrayList<String>(rows.size)
+        for (row in rows) {
+            row.sortBy { it.x }
+            val lineBuilder = StringBuilder()
+            var prevEndX = Double.NaN
+            for (item in row) {
+                val clean = item.text.trim()
+                if (clean.isEmpty()) continue
+                if (lineBuilder.isEmpty()) {
+                    lineBuilder.append(clean)
+                } else {
+                    val gap = item.x - prevEndX
+                    when {
+                        gap > 14.0 -> lineBuilder.append("  ").append(clean)
+                        gap > 2.0 -> lineBuilder.append(' ').append(clean)
+                        else -> lineBuilder.append(clean)
+                    }
+                }
+                prevEndX = item.x + item.width
+            }
+            val line = lineBuilder.toString().trim()
+            if (line.isNotEmpty()) {
+                lines.add(line)
+            }
+        }
+
+        return lines.joinToString("\n")
+    }
+
+    fun openPdfFilePicker(onFilesSelected: (List<File>) -> Unit) {
+        val input = document.createElement("input") as HTMLInputElement
+        input.type = "file"
+        input.multiple = true
+        input.accept = ".pdf,application/pdf"
+        input.style.display = "none"
+
+        input.onchange = {
+            // Copiar inmediatamente todos los File antes de limpiar/remover el input
+            val selected = fileListToList(input.files)
+            input.value = ""
+            input.remove()
+            if (selected.isNotEmpty()) {
+                onFilesSelected(selected)
+            }
+        }
+
+        document.body?.appendChild(input)
+        input.click()
+    }
+
+    fun registerWindowDragAndDrop(
+        onDragStateChange: (Boolean) -> Unit,
+        onFilesDropped: (List<File>) -> Unit
+    ): () -> Unit {
+        var dragDepth = 0
+
+        val onDragEnter: (Event) -> Unit = { event ->
+            event.preventDefault()
+            dragDepth++
+            if (dragDepth == 1) {
+                onDragStateChange(true)
+            }
+        }
+
+        val onDragOver: (Event) -> Unit = { event ->
+            event.preventDefault()
+            (event as? DragEvent)?.dataTransfer?.dropEffect = "copy"
+        }
+
+        val onDragLeave: (Event) -> Unit = { event ->
+            event.preventDefault()
+            dragDepth = (dragDepth - 1).coerceAtLeast(0)
+            if (dragDepth == 0) {
+                onDragStateChange(false)
+            }
+        }
+
+        val onDrop: (Event) -> Unit = { event ->
+            event.preventDefault()
+            dragDepth = 0
+            onDragStateChange(false)
+            val files = fileListToList((event as? DragEvent)?.dataTransfer?.files)
+            if (files.isNotEmpty()) {
+                onFilesDropped(files)
+            }
+        }
+
+        window.addEventListener("dragenter", onDragEnter)
+        window.addEventListener("dragover", onDragOver)
+        window.addEventListener("dragleave", onDragLeave)
+        window.addEventListener("drop", onDrop)
+
+        return {
+            window.removeEventListener("dragenter", onDragEnter)
+            window.removeEventListener("dragover", onDragOver)
+            window.removeEventListener("dragleave", onDragLeave)
+            window.removeEventListener("drop", onDrop)
+        }
+    }
+
+    fun copyToClipboard(text: String, onResult: (Boolean) -> Unit) {
+        val clipboard = window.navigator.asDynamic().clipboard
+        if (clipboard != null && clipboard.writeText != null) {
+            val promise = clipboard.writeText(text).unsafeCast<Promise<Unit>>()
+            promise.then(
+                onFulfilled = { onResult(true) },
+                onRejected = { onResult(fallbackCopyToClipboard(text)) }
+            )
+        } else {
+            onResult(fallbackCopyToClipboard(text))
+        }
+    }
+
+    private fun fallbackCopyToClipboard(text: String): Boolean {
+        return try {
+            val textarea = document.createElement("textarea") as HTMLTextAreaElement
+            textarea.value = text
+            textarea.style.position = "fixed"
+            textarea.style.opacity = "0"
+            document.body?.appendChild(textarea)
+            textarea.select()
+            val ok = document.execCommand("copy")
+            textarea.remove()
+            ok
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun fileListToList(fileList: FileList?): List<File> {
+        if (fileList == null) return emptyList()
+        val result = ArrayList<File>(fileList.length)
+        for (i in 0 until fileList.length) {
+            fileList.item(i)?.let { result.add(it) }
+        }
+        return result
+    }
+
+    private suspend fun <T> awaitPromise(promise: Promise<T>): T = suspendCoroutine { cont ->
+        promise.then(
+            onFulfilled = { value -> cont.resume(value) },
+            onRejected = { err ->
+                val message = err?.asDynamic()?.message as? String ?: err?.toString() ?: "Error desconocido de Promise"
+                cont.resumeWithException(RuntimeException(message))
+            }
+        )
+    }
+}
