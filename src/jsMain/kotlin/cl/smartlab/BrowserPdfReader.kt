@@ -144,8 +144,12 @@ object BrowserPdfReader {
         }
 
         val lines = ArrayList<String>(rows.size)
+        var prevRowY = Double.NaN
         for (row in rows) {
             row.sortBy { it.x }
+            if (!prevRowY.isNaN() && (prevRowY - row[0].y) > 26.0 && lines.isNotEmpty()) {
+                lines.add("")
+            }
             val lineBuilder = StringBuilder()
             var prevEndX = Double.NaN
             for (item in row) {
@@ -155,7 +159,12 @@ object BrowserPdfReader {
                     lineBuilder.append(clean)
                 } else {
                     val gap = item.x - prevEndX
+                    val currentStr = lineBuilder.toString()
+                    val endsWithIsolatedSign = (currentStr == "+" || currentStr == "-" ||
+                        currentStr.endsWith(" +") || currentStr.endsWith(" -")) &&
+                        clean[0].isDigit()
                     when {
+                        endsWithIsolatedSign && gap <= 6.0 -> lineBuilder.append(clean)
                         gap > 14.0 -> lineBuilder.append("  ").append(clean)
                         gap > 2.0 -> lineBuilder.append(' ').append(clean)
                         else -> lineBuilder.append(clean)
@@ -166,6 +175,7 @@ object BrowserPdfReader {
             val line = lineBuilder.toString().trim()
             if (line.isNotEmpty()) {
                 lines.add(line)
+                prevRowY = row[0].y
             }
         }
 

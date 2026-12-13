@@ -149,4 +149,97 @@ class SmartLabFormatterTest {
             pipe
         )
     }
+
+    @Test
+    fun parsesVenousAndArterialBloodGasesWithPhWithoutUnitAndSignedEb() {
+        val gsvRaw = """
+            Toma de Muestra: 13/12/2026 10:15
+            GASES VENOSOS
+            pH               7.36                7.32 - 7.42
+            pCO2             48.3    mmHg        41.0 - 51.0
+            pO2              23.0    mmHg        20.0 - 49.0
+            HCO3             26.5    mEq/L       22.0 - 27.0
+            Exceso de Base   +0.9    mEq/L       -2.0 - +2.0
+            Lactato          1.4     mmol/L      0.5 - 2.2
+        """.trimIndent()
+
+        val compactNoUnits = SmartLabFormatter.format(
+            gsvRaw,
+            FormatOptions(format = OutputFormat.COMPACT, includeUnits = false)
+        )
+        assertEquals(
+            "[13/12/2026 10:15] GSV (pH 7.36, pCO2 48.3, pO2 23.0, HCO3 26.5, EB +0.9, Lactato 1.4)",
+            compactNoUnits
+        )
+
+        val structured = SmartLabFormatter.format(
+            gsvRaw,
+            FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true)
+        )
+        assertContains(structured, "Gases en Sangre (GSV):")
+        assertContains(structured, "pH 7.36 (Ref: 7.32 - 7.42)")
+        assertContains(structured, "EB +0.9 mEq/L (Ref: -2.0 - +2.0)")
+
+        val gsaRaw = """
+            Toma de Muestra: 13/12/2026 11:00
+            GASES EN SANGRE
+            Muestra: Sangre Arterial
+            pH               7.28  *  7.35 - 7.45
+            pCO2             55.0  *  mmHg  35.0 - 45.0
+            pO2              62.0  *  mmHg  80.0 - 100.0
+            HCO3             24.0     mEq/L 22.0 - 26.0
+            EB               -3.4  *  mEq/L -2.0 - +2.0
+            SatO2            91.2  *  %     95.0 - 100.0
+        """.trimIndent()
+
+        val gsaCompact = SmartLabFormatter.format(
+            gsaRaw,
+            FormatOptions(format = OutputFormat.COMPACT, includeUnits = false)
+        )
+        assertContains(gsaCompact, "GSA (pH 7.28*, pCO2 55.0*, pO2 62.0*, HCO3 24.0, EB -3.4*, SatO2 91.2*)")
+    }
+
+    @Test
+    fun parsesMultilineHemoculturesAndMicrobiologyCultures() {
+        val negativeRaw = """
+            Toma de Muestra: 08/12/2026 09:00
+            HEMOCULTIVO x2
+            Resultado: Negativo definitivo a los 5 días
+
+            UROCULTIVO
+            Resultado: Sin desarrollo bacteriano a las 48 hrs
+        """.trimIndent()
+
+        val negCompact = SmartLabFormatter.format(negativeRaw)
+        assertEquals(
+            "[08/12/2026 09:00] HMC x2: negativos (5 días), Urocultivo: sin desarrollo (48 hrs)",
+            negCompact
+        )
+
+        val positiveRaw = """
+            Toma de Muestra: 13/12/2026 12:20
+            HEMOCULTIVO
+            Fecha Resultado: 14/12/2026
+            Microorganismo aislado: Escherichia coli
+            Mecanismo de resistencia: Productora de BLEE
+
+            CULTIVO DE SECRECION
+            Aislamiento: Staphylococcus aureus MRSA
+        """.trimIndent()
+
+        val posCompact = SmartLabFormatter.format(positiveRaw)
+        assertEquals(
+            "[13/12/2026 12:20] HMC (+): E. coli BLEE, Cultivo secreción (+): S. aureus MRSA",
+            posCompact
+        )
+
+        val posStructured = SmartLabFormatter.format(
+            positiveRaw,
+            FormatOptions(format = OutputFormat.STRUCTURED)
+        )
+        assertContains(posStructured, "Microbiología:")
+        assertContains(posStructured, "Hemocultivos (14/12/2026):")
+        assertContains(posStructured, "Escherichia coli")
+        assertContains(posStructured, "[Positivo*]")
+    }
 }
