@@ -21,8 +21,8 @@ class SmartLabFormatterTest {
             raw,
             FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true, onlyAltered = false)
         )
-        assertContains(structured, "Leu 3.700/µL [↓ Bajo]")
-        assertContains(structured, "Plaq 186.000/µL")
+        assertContains(structured, "Leu 3.700/uL* [(B) Bajo]")
+        assertContains(structured, "Plaq 186.000/uL")
         assertFalse(structured.contains("Alto"))
         assertFalse(structured.contains("186.000.000"))
 
@@ -30,7 +30,7 @@ class SmartLabFormatterTest {
             raw,
             FormatOptions(format = OutputFormat.COMPACT, includeUnits = true, onlyAltered = true)
         )
-        assertEquals("[13/12/2026 08:30] Leu 3.700/µL ↓", compactOnlyAltered)
+        assertEquals("[13/12/2026 08:30] Leu 3.700/uL*", compactOnlyAltered)
     }
 
     @Test
@@ -57,7 +57,7 @@ class SmartLabFormatterTest {
             FormatOptions(format = OutputFormat.COMPACT, includeUnits = true, onlyAltered = false)
         )
         assertContains(compact, "[13/12/2026 09:10]")
-        assertContains(compact, "ELP 142/3.13/105")
+        assertContains(compact, "ELP 142/3.13*/105")
         assertContains(compact, "NaU 45 mEq/L")
         assertContains(compact, "KU 28.4 mEq/L")
         assertContains(compact, "ClU 52 mEq/L")
@@ -67,7 +67,7 @@ class SmartLabFormatterTest {
             raw,
             FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true, onlyAltered = false)
         )
-        assertContains(structured, "K 3.13 mEq/L [↓ Bajo]")
+        assertContains(structured, "K 3.13 mEq/L* [(B) Bajo]")
         assertContains(structured, "Leucocitos: 0-2 /campo")
         assertContains(structured, "Bacterias: Escasas")
         assertContains(structured, "Nitritos: No Reactivo")
@@ -86,8 +86,8 @@ class SmartLabFormatterTest {
             raw,
             FormatOptions(format = OutputFormat.COMPACT, includeUnits = true, onlyAltered = false)
         )
-        assertContains(compact, "VFG >60 mL/min/1.73m²")
-        assertContains(compact, "LDH 310 U/L ↑")
+        assertContains(compact, "VFG >60 mL/min/1.73m2")
+        assertContains(compact, "LDH 310 U/L*")
         assertContains(compact, "Lactato 1.4 mmol/L")
     }
 
@@ -113,11 +113,11 @@ class SmartLabFormatterTest {
             raw,
             FormatOptions(format = OutputFormat.COMPACT, includeUnits = true, onlyAltered = false)
         )
-        assertContains(compact, "Fe 38 µg/dL ↓")
-        assertContains(compact, "%Sat 14% ↓")
-        assertContains(compact, "Ferritina 12 ng/mL ↓")
-        assertContains(compact, "25-OH Vit D 18.5 ng/mL ↓")
-        assertContains(compact, "PTH 88 pg/mL ↑")
+        assertContains(compact, "Fe 38 ug/dL*")
+        assertContains(compact, "%Sat 14%*")
+        assertContains(compact, "Ferritina 12 ng/mL*")
+        assertContains(compact, "25-OH Vit D 18.5 ng/mL*")
+        assertContains(compact, "PTH 88 pg/mL*")
         assertContains(compact, "ANA Positivo (Patrón: Homogéneo 1/320)")
         assertContains(compact, "Serología: HBsAg/Anti-HCV/VIH/VDRL (-)")
     }

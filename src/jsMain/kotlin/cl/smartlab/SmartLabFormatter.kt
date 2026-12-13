@@ -21,10 +21,10 @@ data class LabBatchInput(
     val overrideTime: String? = null
 )
 
-enum class ValueStatus(val tag: String, val compactArrow: String) {
+enum class ValueStatus(val tag: String, val compactMarker: String) {
     NORMAL("Normal", ""),
-    HIGH("↑ Alto", "↑"),
-    LOW("↓ Bajo", "↓"),
+    HIGH("(A) Alto", "*"),
+    LOW("(B) Bajo", "*"),
     ABNORMAL("Alterado", "*")
 }
 
@@ -137,7 +137,7 @@ object SmartLabFormatter {
             listOf("hemoglobina", "hb", "hgb")),
         AnalyteDefinition("HTO", "Hto", LabProfile.HEMOGRAMA, "%", 36.0, 52.0, false, 1, false, false,
             listOf("hematocrito", "hto", "hct")),
-        AnalyteDefinition("GR", "GR", LabProfile.HEMOGRAMA, "×10⁶/µL", 4.0, 6.0, false, 2, false, false,
+        AnalyteDefinition("GR", "GR", LabProfile.HEMOGRAMA, "x10^6/uL", 4.0, 6.0, false, 2, false, false,
             listOf("recuento de eritrocitos", "eritrocitos", "globulos rojos", "rbc")),
         AnalyteDefinition("VCM", "VCM", LabProfile.HEMOGRAMA, "fL", 80.0, 100.0, false, 1, false, false,
             listOf("volumen corpuscular medio", "vcm", "mcv")),
@@ -147,15 +147,15 @@ object SmartLabFormatter {
             listOf("concentracion hb corpuscular media", "chcm", "mchc")),
         AnalyteDefinition("RDW", "RDW", LabProfile.HEMOGRAMA, "%", 11.5, 15.0, false, 1, false, false,
             listOf("ancho de distribucion eritrocitaria", "ancho distribucion eritrocitaria", "rdw", "ade")),
-        AnalyteDefinition("LEU", "Leu", LabProfile.HEMOGRAMA, "/µL", 4.0, 11.0, true, 0, false, false,
+        AnalyteDefinition("LEU", "Leu", LabProfile.HEMOGRAMA, "/uL", 4.0, 11.0, true, 0, false, false,
             listOf("recuento de leucocitos", "leucocitos", "globulos blancos", "wbc", "leu")),
-        AnalyteDefinition("RAN", "RAN", LabProfile.HEMOGRAMA, "/µL", 1.5, 7.5, true, 0, false, false,
+        AnalyteDefinition("RAN", "RAN", LabProfile.HEMOGRAMA, "/uL", 1.5, 7.5, true, 0, false, false,
             listOf("recuento absoluto de neutrofilos", "neutrofilos absolutos", "ran", "anc")),
         AnalyteDefinition("NEUT", "Neut", LabProfile.HEMOGRAMA, "%", 40.0, 75.0, false, 1, false, false,
             listOf("neutrofilos", "segmentados", "polimorfonucleares", "pmn")),
         AnalyteDefinition("BAC", "Bac", LabProfile.HEMOGRAMA, "%", 0.0, 5.0, false, 1, false, false,
             listOf("baciliformes", "cayados")),
-        AnalyteDefinition("RAL", "RAL", LabProfile.HEMOGRAMA, "/µL", 1.0, 4.0, true, 0, false, false,
+        AnalyteDefinition("RAL", "RAL", LabProfile.HEMOGRAMA, "/uL", 1.0, 4.0, true, 0, false, false,
             listOf("recuento absoluto de linfocitos", "linfocitos absolutos", "ral", "alc")),
         AnalyteDefinition("LINF", "Linf", LabProfile.HEMOGRAMA, "%", 20.0, 45.0, false, 1, false, false,
             listOf("linfocitos", "linf")),
@@ -165,13 +165,13 @@ object SmartLabFormatter {
             listOf("eosinofilos", "eos")),
         AnalyteDefinition("BAS", "Bas", LabProfile.HEMOGRAMA, "%", 0.0, 2.0, false, 1, false, false,
             listOf("basofilos", "bas")),
-        AnalyteDefinition("PLAQ", "Plaq", LabProfile.HEMOGRAMA, "/µL", 150.0, 450.0, true, 0, false, false,
+        AnalyteDefinition("PLAQ", "Plaq", LabProfile.HEMOGRAMA, "/uL", 150.0, 450.0, true, 0, false, false,
             listOf("recuento de plaquetas", "plaquetas", "plaq", "plt", "trombocitos")),
 
         // Función Renal (VFG / MDRD-4 / CKD-EPI)
         AnalyteDefinition("CREA", "Crea", LabProfile.RENAL, "mg/dL", 0.5, 1.3, false, 2, false, false,
             listOf("creatinina serica", "creatinina", "creatininemia", "crea")),
-        AnalyteDefinition("VFG", "VFG", LabProfile.RENAL, "mL/min/1.73m²", 60.0, null, false, 0, false, false,
+        AnalyteDefinition("VFG", "VFG", LabProfile.RENAL, "mL/min/1.73m2", 60.0, null, false, 0, false, false,
             listOf(
                 "vel. de filtracion glomerular estimada",
                 "vel de filtracion glomerular estimada",
@@ -264,13 +264,13 @@ object SmartLabFormatter {
             listOf("dimero d", "d-dimero", "dimero-d")),
 
         // Cinética de Fierro
-        AnalyteDefinition("FE", "Fe", LabProfile.FIERRO, "µg/dL", 50.0, 170.0, false, 0, false, false,
+        AnalyteDefinition("FE", "Fe", LabProfile.FIERRO, "ug/dL", 50.0, 170.0, false, 0, false, false,
             listOf("fierro serico", "hierro serico", "ferremia", "sideremia", "fierro", "hierro", "fe serico")),
         AnalyteDefinition("SAT", "%Sat", LabProfile.FIERRO, "%", 20.0, 50.0, false, 1, false, false,
             listOf("porcentaje saturacion transferrina", "saturacion de transferrina", "indice de saturacion", "% saturacion", "%sat", "sat transferrina")),
-        AnalyteDefinition("TIBC", "TIBC", LabProfile.FIERRO, "µg/dL", 250.0, 450.0, false, 0, false, false,
+        AnalyteDefinition("TIBC", "TIBC", LabProfile.FIERRO, "ug/dL", 250.0, 450.0, false, 0, false, false,
             listOf("capacidad total de fijacion de hierro", "capacidad total de fijacion", "tibc")),
-        AnalyteDefinition("UIBC", "UIBC", LabProfile.FIERRO, "µg/dL", 110.0, 370.0, false, 0, false, false,
+        AnalyteDefinition("UIBC", "UIBC", LabProfile.FIERRO, "ug/dL", 110.0, 370.0, false, 0, false, false,
             listOf("capacidad latente de fijacion", "capacidad no saturada", "uibc")),
         AnalyteDefinition("FERRITINA", "Ferritina", LabProfile.FIERRO, "ng/mL", 15.0, 300.0, false, 1, false, false,
             listOf("ferritina serica", "ferritina")),
@@ -280,11 +280,11 @@ object SmartLabFormatter {
             listOf("25-oh vitamina d", "25 oh vitamina d", "25-hidroxivitamina d", "vitamina d total", "vitamina d", "25-oh vit d")),
         AnalyteDefinition("PTH", "PTH", LabProfile.ENDOCRINO_OSEO, "pg/mL", 15.0, 65.0, false, 1, false, false,
             listOf("pth intacta", "paratohormona intacta", "paratohormona", "hormona paratiroidea", "pth")),
-        AnalyteDefinition("TSH", "TSH", LabProfile.ENDOCRINO_OSEO, "µUI/mL", 0.4, 4.5, false, 2, false, false,
+        AnalyteDefinition("TSH", "TSH", LabProfile.ENDOCRINO_OSEO, "uUI/mL", 0.4, 4.5, false, 2, false, false,
             listOf("hormona estimulante de tiroides", "tirotrofina", "tsh")),
         AnalyteDefinition("T4L", "T4L", LabProfile.ENDOCRINO_OSEO, "ng/dL", 0.8, 1.8, false, 2, false, false,
             listOf("tiroxina libre", "t4 libre", "t4l", "ft4")),
-        AnalyteDefinition("T4", "T4", LabProfile.ENDOCRINO_OSEO, "µg/dL", 4.5, 12.0, false, 1, false, false,
+        AnalyteDefinition("T4", "T4", LabProfile.ENDOCRINO_OSEO, "ug/dL", 4.5, 12.0, false, 1, false, false,
             listOf("tiroxina total", "t4 total", "t4")),
         AnalyteDefinition("T3", "T3", LabProfile.ENDOCRINO_OSEO, "ng/dL", 80.0, 200.0, false, 0, false, false,
             listOf("triyodotironina", "t3 total", "t3")),
@@ -744,7 +744,10 @@ object SmartLabFormatter {
     ): String? {
         if (na == null || k == null || cl == null) return null
         if (onlyAltered && !na.isAbnormal && !k.isAbnormal && !cl.isAbnormal) return null
-        return "ELP ${na.formattedValue}/${k.formattedValue}/${cl.formattedValue}"
+        val naStr = if (na.isAbnormal) "${na.formattedValue}*" else na.formattedValue
+        val kStr = if (k.isAbnormal) "${k.formattedValue}*" else k.formattedValue
+        val clStr = if (cl.isAbnormal) "${cl.formattedValue}*" else cl.formattedValue
+        return "ELP $naStr/$kStr/$clStr"
     }
 
     private fun formatCompactAnalyte(item: ParsedAnalyte, includeUnits: Boolean): String {
@@ -754,12 +757,12 @@ object SmartLabFormatter {
         } else {
             ""
         }
-        val arrow = if (item.status.compactArrow.isNotEmpty() && !item.definition.isQualitativeCapable) {
-            " ${item.status.compactArrow}"
+        val marker = if (item.status.compactMarker.isNotEmpty() && !item.definition.isQualitativeCapable) {
+            item.status.compactMarker
         } else {
             ""
         }
-        return "${item.definition.shortName} $valuePart$unitSuffix$arrow"
+        return "${item.definition.shortName} $valuePart$unitSuffix$marker"
     }
 
     private fun formatStructuredAnalyte(item: ParsedAnalyte, includeUnits: Boolean): String {
@@ -769,8 +772,9 @@ object SmartLabFormatter {
         } else {
             ""
         }
+        val marker = if (item.isAbnormal && !item.definition.isQualitativeCapable) "*" else ""
         val statusSuffix = if (item.isAbnormal) " [${item.status.tag}]" else ""
-        return "${item.definition.shortName} $valuePart$unitSuffix$statusSuffix"
+        return "${item.definition.shortName} $valuePart$unitSuffix$marker$statusSuffix"
     }
 
     private fun formatSerologiesCompact(

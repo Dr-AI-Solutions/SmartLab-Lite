@@ -881,7 +881,7 @@ private fun OutputPanel(
                 )
             ) {
                 Text(
-                    text = if (copiedFeedback) "Copiado al Portapapeles ✓" else "Copiar al Portapapeles",
+                    text = if (copiedFeedback) "Copiado al Portapapeles (OK)" else "Copiar al Portapapeles",
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                 )
             }
