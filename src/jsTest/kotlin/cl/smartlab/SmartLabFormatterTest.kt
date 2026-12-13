@@ -121,4 +121,32 @@ class SmartLabFormatterTest {
         assertContains(compact, "ANA Positivo (Patrón: Homogéneo 1/320)")
         assertContains(compact, "Serología: HBsAg/Anti-HCV/VIH/VDRL (-)")
     }
+
+    @Test
+    fun compactFormatDefaultsToCommaSeparatorAndSupportsPipeSeparator() {
+        val raw = """
+            Fecha/Hora de Toma de Muestra: 27/03/2026 08:43
+            Hemoglobina   12.1  g/dL  *  13.0 - 17.0
+            Hematocrito   36.8  %     *  40.0 - 50.0
+            VCM           87    fL       80 - 100
+            Creatinina    1.01  mg/dL    0.70 - 1.20
+            ORINA COMPLETA
+            Proteínas     +
+        """.trimIndent()
+
+        val defaultComma = SmartLabFormatter.format(raw)
+        assertEquals(
+            "[27/03/2026 08:43] Hb 12.1 g/dL*, Hto 36.8%*, VCM 87 fL, Crea 1.01 mg/dL, OC: Proteínas +",
+            defaultComma
+        )
+
+        val pipe = SmartLabFormatter.format(
+            raw,
+            FormatOptions(compactSeparator = CompactSeparator.PIPE)
+        )
+        assertEquals(
+            "[27/03/2026 08:43] Hb 12.1 g/dL* | Hto 36.8%* | VCM 87 fL | Crea 1.01 mg/dL | OC: Proteínas +",
+            pipe
+        )
+    }
 }

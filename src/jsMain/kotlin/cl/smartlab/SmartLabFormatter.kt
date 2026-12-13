@@ -8,10 +8,16 @@ enum class OutputFormat(val label: String) {
     STRUCTURED("Estructurado por Perfiles")
 }
 
+enum class CompactSeparator(val label: String, val delimiter: String) {
+    COMMA("Coma (,)", ", "),
+    PIPE("Barra (|)", " | ")
+}
+
 data class FormatOptions(
     val format: OutputFormat = OutputFormat.COMPACT,
     val includeUnits: Boolean = true,
-    val onlyAltered: Boolean = false
+    val onlyAltered: Boolean = false,
+    val compactSeparator: CompactSeparator = CompactSeparator.COMMA
 )
 
 data class LabBatchInput(
@@ -659,7 +665,7 @@ object SmartLabFormatter {
             }
         }
 
-        val body = parts.joinToString(" | ")
+        val body = parts.joinToString(options.compactSeparator.delimiter)
         return if (report.examDateTime != null) {
             "[${report.examDateTime}] $body"
         } else {

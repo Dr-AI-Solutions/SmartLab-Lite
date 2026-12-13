@@ -118,6 +118,7 @@ fun SmartLabLiteApp() {
     var pdfError by remember { mutableStateOf<String?>(null) }
 
     var selectedFormat by remember { mutableStateOf(OutputFormat.COMPACT) }
+    var compactSeparator by remember { mutableStateOf(CompactSeparator.COMMA) }
     var includeUnits by remember { mutableStateOf(true) }
     var onlyAltered by remember { mutableStateOf(false) }
 
@@ -125,7 +126,7 @@ fun SmartLabLiteApp() {
     var manuallyEdited by remember { mutableStateOf(false) }
     var copiedFeedback by remember { mutableStateOf(false) }
 
-    val generatedOutput = remember(batches, pastedText, selectedFormat, includeUnits, onlyAltered) {
+    val generatedOutput = remember(batches, pastedText, selectedFormat, compactSeparator, includeUnits, onlyAltered) {
         val activeInputs = buildList {
             batches.filter { it.selected && it.rawText.isNotBlank() }.forEach { batch ->
                 add(
@@ -149,7 +150,8 @@ fun SmartLabLiteApp() {
                 options = FormatOptions(
                     format = selectedFormat,
                     includeUnits = includeUnits,
-                    onlyAltered = onlyAltered
+                    onlyAltered = onlyAltered,
+                    compactSeparator = compactSeparator
                 )
             )
         }
@@ -314,12 +316,14 @@ fun SmartLabLiteApp() {
                         OutputPanel(
                             modifier = Modifier.weight(0.50f).fillMaxHeight(),
                             selectedFormat = selectedFormat,
+                            compactSeparator = compactSeparator,
                             includeUnits = includeUnits,
                             onlyAltered = onlyAltered,
                             editableOutput = editableOutput,
                             manuallyEdited = manuallyEdited,
                             copiedFeedback = copiedFeedback,
                             onFormatChange = { selectedFormat = it },
+                            onSeparatorChange = { compactSeparator = it },
                             onIncludeUnitsChange = { includeUnits = it },
                             onOnlyAlteredChange = { onlyAltered = it },
                             onOutputChange = {
@@ -388,12 +392,14 @@ fun SmartLabLiteApp() {
                         OutputPanel(
                             modifier = Modifier.fillMaxWidth().height(480.dp),
                             selectedFormat = selectedFormat,
+                            compactSeparator = compactSeparator,
                             includeUnits = includeUnits,
                             onlyAltered = onlyAltered,
                             editableOutput = editableOutput,
                             manuallyEdited = manuallyEdited,
                             copiedFeedback = copiedFeedback,
                             onFormatChange = { selectedFormat = it },
+                            onSeparatorChange = { compactSeparator = it },
                             onIncludeUnitsChange = { includeUnits = it },
                             onOnlyAlteredChange = { onlyAltered = it },
                             onOutputChange = {
@@ -752,12 +758,14 @@ private fun BatchCard(
 private fun OutputPanel(
     modifier: Modifier,
     selectedFormat: OutputFormat,
+    compactSeparator: CompactSeparator,
     includeUnits: Boolean,
     onlyAltered: Boolean,
     editableOutput: String,
     manuallyEdited: Boolean,
     copiedFeedback: Boolean,
     onFormatChange: (OutputFormat) -> Unit,
+    onSeparatorChange: (CompactSeparator) -> Unit,
     onIncludeUnitsChange: (Boolean) -> Unit,
     onOnlyAlteredChange: (Boolean) -> Unit,
     onOutputChange: (String) -> Unit,
@@ -816,14 +824,14 @@ private fun OutputPanel(
                 }
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -847,6 +855,38 @@ private fun OutputPanel(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Solo alterados", style = MaterialTheme.typography.bodySmall)
+                }
+
+                if (selectedFormat == OutputFormat.COMPACT) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "Separador:",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Medium
+                            )
+                        )
+                        CompactSeparator.entries.forEach { sep ->
+                            FilterChip(
+                                selected = compactSeparator == sep,
+                                onClick = { onSeparatorChange(sep) },
+                                label = {
+                                    Text(
+                                        text = sep.label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (compactSeparator == sep) FontWeight.SemiBold else FontWeight.Normal
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            )
+                        }
+                    }
                 }
             }
 
