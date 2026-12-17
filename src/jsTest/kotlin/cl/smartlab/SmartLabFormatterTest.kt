@@ -268,4 +268,108 @@ class SmartLabFormatterTest {
             result
         )
     }
+
+    @Test
+    fun parsesUcChristus6PageTabularReportWithoutHistoricalOrReferenceContamination() {
+        val ucChristus6Pages = """
+            Red de Salud UC CHRISTUS   SJQ-Bioquímica
+            Paciente: DEMO UC   RUT: 12.345.678-9   F.Nac: 10/04/1965
+            Fecha Toma de Muestra : 22/07/23 8:22
+            Muestra : Suero
+            Glucosa mg/dL 95 [ 70 - 99 ] [ 92 21/02/22 8:56 ]
+            . mmol/L 5.27 [ 3.89 - 5.49 ]
+            SGOT U/L 19 [ Hasta 50 ] [ 18 21/02/22 8:56 ]
+            ukat/L 0.32 [ Hasta 0.83 ]
+            SGPT U/L 23 [ Hasta 50 ] [ 27 21/02/22 8:56 ]
+            Ind. SGOT/SGPT 0.8 [ 0.8 - 1.5 ]
+            Fosf. Alcalinas U/L 86 [ 45 - 115 ]
+            Bilirrubina Total mg/dL 0.82 [ Hasta 1.0 ]
+            Bilirrubina Directa mg/dL 0.27 [ Hasta 0.3 ]
+            --- PAGINA 2 ---
+            PERFIL LIPIDICO
+            Colesterol Total mg/dL 144 173 21/02/22 8:56
+            mmol/L 3.72 4.47 21/02/22 8:56
+            Triglicéridos mg/dL 120 333 21/02/22 8:56
+            Colesterol HDL mg/dL 36 31 21/02/22 8:56
+            ↓
+            Colesterol LDL Calculado* mg/dL 84 75 21/02/22 8:56
+            Colesterol VLDL Calculado* mg/dL 24 67 21/02/22 8:56
+            Colesterol No-HDL mg/dL 108 142 21/02/22 8:56
+            ...
+            mmm
+            aaa
+            Valores de Referencia del Perfil Lipídico Adulto
+            Colesterol Total < 200 Deseable  200 - 239 Limítrofe
+            Triglicéridos < 150 Normal
+            Colesterol HDL < 40 Bajo
+            Colesterol LDL < 100 Optimo
+            --- PAGINA 3 ---
+            PERFIL BIOQUIMICO
+            Creatinina mg/dL 0.92 [ 0.70 - 1.20 ]
+            Nitrógeno Ureico mg/dL 8 [ 8 - 25 ]
+            Urea g/L 0.18 [ 0.17 - 0.54 ]
+            . mmol/L 3.00 [ 2.83 - 8.99 ]
+            Acido Urico mg/dL 5.2 [ 3.6 - 8.5 ]
+            Calcio mg/dL 9.1 [ 8.5 - 10.5 ]
+            Fósforo mg/dL 3.0 [ 2.5 - 4.5 ]
+            Proteinas Totales g/dL 6.8 [ 6.0 - 8.0 ]
+            g/L 68 [ 60 - 80 ]
+            Albúmina g/dL 4.8 [ 3.5 - 5.0 ]
+            --- PAGINA 4 ---
+            Muestra : Orina Aislada
+            Microalbuminuria mg/dL 0.4 [ Hasta 2.0 ]
+            Creatinina mg/dL 65.7
+            Microalbuminuria / Creatinina mg/g Crea 6.1 [ Hasta 30.0 ]
+            --- PAGINA 5 ---
+            Muestra : Plasma Citratado
+            COAGULACION
+            Tiempo de % 86 [ 70 - 120 ]
+            Protrombina
+            INR 1.1 [ 1.1 21/02/22 8:56 ]
+            --- PAGINA 6 ---
+            Muestra : Suero
+            Hormona Estimulante de la Tiroides (TSH) uUI/mL 0.582 [ 0.30 - 4.20 ]
+            Tiroxina Libre (FT4) ng/dL 1.00 [ 0.93 - 1.70 ]
+            Vitamina B12 pg/mL 367 [ 197 - 771 ]
+        """.trimIndent()
+
+        val compact = SmartLabFormatter.format(ucChristus6Pages)
+        assertTrue(compact.startsWith("[22/07/2023 08:22]"))
+        assertContains(compact, "Gli 95 mg/dL")
+        assertContains(compact, "GOT 19 U/L")
+        assertContains(compact, "GPT 23 U/L")
+        assertContains(compact, "Ind. GOT/GPT 0.8")
+        assertContains(compact, "FA 86 U/L")
+        assertContains(compact, "BT 0.82 mg/dL")
+        assertContains(compact, "BD 0.27 mg/dL")
+        assertContains(compact, "ColT 144 mg/dL")
+        assertContains(compact, "TG 120 mg/dL")
+        assertContains(compact, "HDL 36 mg/dL*")
+        assertContains(compact, "LDL 84 mg/dL")
+        assertContains(compact, "VLDL 24 mg/dL")
+        assertContains(compact, "No-HDL 108 mg/dL")
+        assertContains(compact, "Crea 0.92 mg/dL")
+        assertContains(compact, "BUN 8 mg/dL")
+        assertContains(compact, "Urea 0.18 g/L")
+        assertContains(compact, "Ác. Úrico 5.2 mg/dL")
+        assertContains(compact, "Ca 9.1 mg/dL")
+        assertContains(compact, "P 3.0 mg/dL")
+        assertContains(compact, "PT 6.8 g/dL")
+        assertContains(compact, "Alb 4.8 g/dL")
+        assertContains(compact, "Microalb 0.4 mg/dL")
+        assertContains(compact, "CreaU 65.7 mg/dL")
+        assertContains(compact, "RAC 6.1 mg/g Crea")
+        assertContains(compact, "TP 86%")
+        assertContains(compact, "INR 1.1")
+        assertContains(compact, "TSH 0.582 uUI/mL")
+        assertContains(compact, "T4L 1.00 ng/dL")
+        assertContains(compact, "Vit B12 367 pg/mL")
+
+        // Verificar que NO se filtraron valores históricos del 21/02/22 ni tabla lipídica ni CreaU pisó a Crea
+        assertFalse(compact.contains("173"))
+        assertFalse(compact.contains("333"))
+        assertFalse(compact.contains("200"))
+        assertFalse(compact.contains("150"))
+        assertFalse(compact.contains("OC: normal"))
+    }
 }

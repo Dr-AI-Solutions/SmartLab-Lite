@@ -247,10 +247,16 @@ object SmartLabFormatter {
             )),
         AnalyteDefinition("BUN", "BUN", LabProfile.RENAL, "mg/dL", 7.0, 22.0, false, 1, false, false, false, false,
             listOf("nitrogeno ureico", "bun")),
-        AnalyteDefinition("UREA", "Urea", LabProfile.RENAL, "mg/dL", 15.0, 45.0, false, 1, false, false, false, false,
+        AnalyteDefinition("UREA", "Urea", LabProfile.RENAL, "mg/dL", 15.0, 45.0, false, 2, false, false, false, false,
             listOf("urea", "uremia")),
 
-        // Electrolitos Urinarios aislados (nunca sobrescriben ELP plasmáticos)
+        // Orina Aislada / Química Urinaria / Electrolitos Urinarios (nunca sobrescriben plasma)
+        AnalyteDefinition("RAC", "RAC", LabProfile.ORINA, "mg/g Crea", null, 30.0, false, 1, false, false, false, false,
+            listOf("microalbuminuria / creatinina", "microalbuminuria/creatinina", "relacion microalbuminuria/creatinina", "relacion albumina/creatinina", "indice albumina/creatinina", "rac")),
+        AnalyteDefinition("MICROALB", "Microalb", LabProfile.ORINA, "mg/dL", null, 2.0, false, 1, false, false, false, false,
+            listOf("microalbuminuria", "albumina en orina", "albuminuria")),
+        AnalyteDefinition("CREAU", "CreaU", LabProfile.ORINA, "mg/dL", null, null, false, 1, false, false, false, false,
+            listOf("creatinina en orina", "creatinina urinaria", "creatininuria", "creau")),
         AnalyteDefinition("NAU", "NaU", LabProfile.ORINA, "mEq/L", null, null, false, 1, false, false, false, false,
             listOf("sodio en orina", "sodio urinario", "na en orina", "na urinario", "nau")),
         AnalyteDefinition("KU", "KU", LabProfile.ORINA, "mEq/L", null, null, false, 1, false, false, false, false,
@@ -277,11 +283,11 @@ object SmartLabFormatter {
             listOf("acido urico", "uricemia", "ac urico")),
         AnalyteDefinition("CA", "Ca", LabProfile.BIOQUIMICO, "mg/dL", 8.5, 10.5, false, 1, false, false, false, false,
             listOf("calcio total", "calcio serico", "calcio", "calcemia")),
-        AnalyteDefinition("P", "P", LabProfile.BIOQUIMICO, "mg/dL", 2.5, 4.5, false, 1, false, false, false, false,
+        AnalyteDefinition("P", "P", LabProfile.BIOQUIMICO, "mg/dL", 2.5, 4.5, false, 1, false, false, true, false,
             listOf("fosforo serico", "fosforo", "fosfatemia", "fosfato")),
         AnalyteDefinition("MG", "Mg", LabProfile.BIOQUIMICO, "mg/dL", 1.7, 2.4, false, 1, false, false, false, false,
             listOf("magnesio serico", "magnesio", "magnesemia")),
-        AnalyteDefinition("PROT", "Prot", LabProfile.BIOQUIMICO, "g/dL", 6.0, 8.3, false, 1, false, false, false, false,
+        AnalyteDefinition("PROT", "PT", LabProfile.BIOQUIMICO, "g/dL", 6.0, 8.3, false, 1, false, false, false, false,
             listOf("proteinas totales", "proteina total")),
         AnalyteDefinition("ALB", "Alb", LabProfile.BIOQUIMICO, "g/dL", 3.5, 5.0, false, 1, false, false, false, false,
             listOf("albumina serica", "albumina", "albuminemia")),
@@ -297,10 +303,12 @@ object SmartLabFormatter {
             listOf("transaminasa oxaloacetica", "aspartato aminotransferasa", "got/ast", "ast/got", "sgot", "got", "ast", "asat")),
         AnalyteDefinition("GPT", "GPT", LabProfile.HEPATICO, "U/L", 5.0, 41.0, false, 0, false, false, false, false,
             listOf("transaminasa piruvica", "alanina aminotransferasa", "gpt/alt", "alt/gpt", "sgpt", "gpt", "alt", "alat")),
+        AnalyteDefinition("IND_GOT_GPT", "Ind. GOT/GPT", LabProfile.HEPATICO, "", 0.8, 1.5, false, 1, false, false, false, false,
+            listOf("ind. sgot/sgpt", "ind sgot/sgpt", "indice sgot/sgpt", "ind. got/gpt", "indice got/gpt", "sgot/sgpt", "got/gpt", "ast/alt")),
         AnalyteDefinition("GGT", "GGT", LabProfile.HEPATICO, "U/L", 5.0, 60.0, false, 0, false, false, false, false,
             listOf("gamma glutamil transferasa", "gamma glutamiltranspeptidasa", "gammaglutamil", "ggt")),
         AnalyteDefinition("FA", "FA", LabProfile.HEPATICO, "U/L", 35.0, 130.0, false, 0, false, false, false, false,
-            listOf("fosfatasas alcalinas", "fosfatasa alcalina", "alp", "fa")),
+            listOf("fosfatasas alcalinas", "fosfatasa alcalina", "fosf. alcalinas", "fosf alcalinas", "alp", "fa")),
 
         // Perfil Lipídico
         AnalyteDefinition("COLT", "ColT", LabProfile.LIPIDICO, "mg/dL", null, 200.0, false, 0, false, false, false, false,
@@ -308,9 +316,11 @@ object SmartLabFormatter {
         AnalyteDefinition("HDL", "HDL", LabProfile.LIPIDICO, "mg/dL", 40.0, null, false, 0, false, false, false, false,
             listOf("colesterol hdl", "hdl colesterol", "c-hdl", "hdl")),
         AnalyteDefinition("LDL", "LDL", LabProfile.LIPIDICO, "mg/dL", null, 130.0, false, 0, false, false, false, false,
-            listOf("colesterol ldl", "ldl colesterol", "c-ldl", "ldl")),
+            listOf("colesterol ldl calculado", "colesterol ldl", "ldl calculado", "ldl colesterol", "c-ldl", "ldl")),
         AnalyteDefinition("VLDL", "VLDL", LabProfile.LIPIDICO, "mg/dL", null, 30.0, false, 0, false, false, false, false,
-            listOf("colesterol vldl", "vldl colesterol", "vldl")),
+            listOf("colesterol vldl calculado", "colesterol vldl", "vldl calculado", "vldl colesterol", "vldl")),
+        AnalyteDefinition("NO_HDL", "No-HDL", LabProfile.LIPIDICO, "mg/dL", null, 160.0, false, 0, false, false, false, false,
+            listOf("colesterol no-hdl", "colesterol no hdl", "col no-hdl", "no-hdl")),
         AnalyteDefinition("TG", "TG", LabProfile.LIPIDICO, "mg/dL", null, 150.0, false, 0, false, false, false, false,
             listOf("trigliceridos", "tg")),
 
@@ -343,9 +353,9 @@ object SmartLabFormatter {
             listOf("25-oh vitamina d", "25 oh vitamina d", "25-hidroxivitamina d", "vitamina d total", "vitamina d", "25-oh vit d")),
         AnalyteDefinition("PTH", "PTH", LabProfile.ENDOCRINO_OSEO, "pg/mL", 15.0, 65.0, false, 1, false, false, false, false,
             listOf("pth intacta", "paratohormona intacta", "paratohormona", "hormona paratiroidea", "pth")),
-        AnalyteDefinition("TSH", "TSH", LabProfile.ENDOCRINO_OSEO, "uUI/mL", 0.4, 4.5, false, 2, false, false, false, false,
-            listOf("hormona estimulante de tiroides", "tirotrofina", "tsh")),
-        AnalyteDefinition("T4L", "T4L", LabProfile.ENDOCRINO_OSEO, "ng/dL", 0.8, 1.8, false, 2, false, false, false, false,
+        AnalyteDefinition("TSH", "TSH", LabProfile.ENDOCRINO_OSEO, "uUI/mL", 0.4, 4.5, false, 3, false, false, false, false,
+            listOf("hormona estimulante de la tiroides", "hormona estimulante de tiroides", "tirotrofina", "tsh")),
+        AnalyteDefinition("T4L", "T4L", LabProfile.ENDOCRINO_OSEO, "ng/dL", 0.8, 1.8, false, 2, false, false, true, false,
             listOf("tiroxina libre", "t4 libre", "t4l", "ft4")),
         AnalyteDefinition("T4", "T4", LabProfile.ENDOCRINO_OSEO, "ug/dL", 4.5, 12.0, false, 1, false, false, false, false,
             listOf("tiroxina total", "t4 total", "t4")),
@@ -353,6 +363,8 @@ object SmartLabFormatter {
             listOf("triyodotironina", "t3 total", "t3")),
         AnalyteDefinition("HBA1C", "HbA1c", LabProfile.ENDOCRINO_OSEO, "%", 4.0, 5.7, false, 1, false, false, false, false,
             listOf("hemoglobina glicosilada", "hba1c", "a1c")),
+        AnalyteDefinition("VIT_B12", "Vit B12", LabProfile.ENDOCRINO_OSEO, "pg/mL", 197.0, 771.0, false, 0, false, false, false, false,
+            listOf("vitamina b12", "vit. b12", "vit b12", "cianocobalamina", "b12")),
 
         // Inflamatorios
         AnalyteDefinition("PCR", "PCR", LabProfile.INFLAMATORIOS, "mg/L", null, 5.0, false, 1, false, false, false, false,
@@ -538,6 +550,8 @@ object SmartLabFormatter {
         var pendingAnalyteDef: AnalyteDefinition? = null
         var pendingAnalyteRawName: String? = null
         var lastSerologyKey: String? = null
+        var lastParsedAnalyteKey: String? = null
+        var skipRestOfPageReferenceBlock = false
         var activeCulture: CultureAccumulator? = null
 
         fun flushActiveCulture() {
@@ -547,15 +561,89 @@ object SmartLabFormatter {
             activeCulture = null
         }
 
-        for (rawLine in lines) {
-            val trimmed = rawLine.trim()
+        var lineIdx = 0
+        while (lineIdx < lines.size) {
+            var trimmed = lines[lineIdx].trim()
+            lineIdx++
             if (trimmed.isEmpty()) {
                 pendingAnalyteDef = null
                 pendingAnalyteRawName = null
                 continue
             }
 
-            val norm = normalizeText(trimmed)
+            var norm = normalizeText(trimmed)
+
+            // 0. Saltos de página "--- PAGINA N ---"
+            if (Regex("""^-{2,}\s*pagina\s+\d+\s*-{2,}$""").matches(norm)) {
+                skipRestOfPageReferenceBlock = false
+                pendingAnalyteDef = null
+                pendingAnalyteRawName = null
+                lastSerologyKey = null
+                lastParsedAnalyteKey = null
+                continue
+            }
+
+            // Bloque inferior de referencia de Perfil Lipídico Adulto (UC CHRISTUS): ignorar resto de esa página
+            if (norm.contains("valores de referencia del perfil lipidico") ||
+                norm.contains("valores de referencia perfil lipidico")
+            ) {
+                skipRestOfPageReferenceBlock = true
+                pendingAnalyteDef = null
+                pendingAnalyteRawName = null
+                lastParsedAnalyteKey = null
+                continue
+            }
+            if (skipRestOfPageReferenceBlock) {
+                val newSec = detectSectionChange(norm)
+                if (newSec == null && !pureSampleMetadataRegex.containsMatchIn(norm)) {
+                    continue
+                }
+                skipRestOfPageReferenceBlock = false
+            }
+
+            // Ignorar líneas basura (., .., ..., -, --, mmm, aaa)
+            if (Regex("""^(\.+|-+|mmm|aaa|\*+)$""").matches(norm)) {
+                continue
+            }
+
+            // Detectar flechas aisladas ↓ / ↑ en la línea inmediatamente siguiente (ej. HDL 36 seguido de ↓)
+            if (lastParsedAnalyteKey != null && (trimmed == "↓" || trimmed == "↑" || norm == "↓" || norm == "↑")) {
+                val prev = analytes[lastParsedAnalyteKey]
+                if (prev != null) {
+                    val newStatus = if (trimmed == "↓" || norm == "↓") ValueStatus.LOW else ValueStatus.HIGH
+                    analytes[lastParsedAnalyteKey] = prev.copy(status = newStatus)
+                }
+                continue
+            }
+
+            // Ignorar filas secundarias en unidades SI (ej. ". mmol/L 5.27 ..." o "ukat/L 0.32 ...")
+            if (trimmed.startsWith(".") || (pendingAnalyteDef == null && isSecondarySiUnitLine(norm))) {
+                continue
+            }
+
+            // Combinar etiquetas partidas en 2 líneas de tabla PDF (ej. "Tiempo de % 86 [ 70 - 120 ]" + "Protrombina",
+            // o "Microalbuminuria /" + "Creatinina mg/g Crea 6.1")
+            var lookIdx = lineIdx
+            while (lookIdx < lines.size && (lines[lookIdx].isBlank() || Regex("""^(\.+|-+)$""").matches(lines[lookIdx].trim()))) {
+                lookIdx++
+            }
+            if (lookIdx < lines.size) {
+                val nextTrimmed = lines[lookIdx].trim()
+                val nextNorm = normalizeText(nextTrimmed)
+                if (norm.startsWith("tiempo de ") && !norm.contains("protrombina") &&
+                    (norm.contains("%") || norm.any { it.isDigit() }) &&
+                    nextNorm.startsWith("protrombina")
+                ) {
+                    val restAfterTiempoDe = trimmed.substring(trimmed.indexOf("de", ignoreCase = true) + 2).trim()
+                    trimmed = "Tiempo de Protrombina $restAfterTiempoDe"
+                    norm = normalizeText(trimmed)
+                    lineIdx = lookIdx + 1
+                } else if (trimmed.endsWith("/") && nextNorm.startsWith("creatinina")) {
+                    trimmed = "$trimmed $nextTrimmed"
+                    norm = normalizeText(trimmed)
+                    lineIdx = lookIdx + 1
+                }
+            }
 
             // 1. Extraer Fecha/Hora de Toma de Muestra o Recepción antes de descartar metadatos
             if (!forbiddenDateHintRegex.containsMatchIn(norm)) {
@@ -566,10 +654,26 @@ object SmartLabFormatter {
                 }
             }
 
-            // Detectar tipo de muestra arterial/venosa en línea de Muestra dentro de Gases
-            if (currentSection == ParseSection.GASES && pureSampleMetadataRegex.containsMatchIn(norm)) {
-                if (norm.contains("arterial")) gasSampleType = "GSA"
-                else if (norm.contains("venos")) gasSampleType = "GSV"
+            // Detectar tipo de muestra en línea "Muestra : ..." (Orina Aislada vs Suero/Plasma/Sangre)
+            if (pureSampleMetadataRegex.containsMatchIn(norm)) {
+                when {
+                    norm.contains("orina") -> {
+                        flushActiveCulture()
+                        currentSection = ParseSection.ORINA
+                    }
+                    currentSection == ParseSection.GASES && norm.contains("arterial") -> gasSampleType = "GSA"
+                    currentSection == ParseSection.GASES && norm.contains("venos") -> gasSampleType = "GSV"
+                    norm.contains("suero") || norm.contains("plasma") || norm.contains("sangre") -> {
+                        if (currentSection == ParseSection.ORINA) {
+                            currentSection = ParseSection.GENERAL
+                        }
+                    }
+                }
+                pendingAnalyteDef = null
+                pendingAnalyteRawName = null
+                lastSerologyKey = null
+                lastParsedAnalyteKey = null
+                continue
             }
 
             // 2. Detectar inicio de bloque de Hemocultivo / Cultivo microbiológico
@@ -580,13 +684,13 @@ object SmartLabFormatter {
                 pendingAnalyteDef = null
                 pendingAnalyteRawName = null
                 lastSerologyKey = null
+                lastParsedAnalyteKey = null
                 activeCulture = cultureHeader
                 continue
             }
 
             // 3. Descartar encabezados administrativos / lista negra estricta
             if (demographicBlacklistRegex.containsMatchIn(norm) ||
-                pureSampleMetadataRegex.containsMatchIn(norm) ||
                 referenceHeaderRegex.containsMatchIn(norm)
             ) {
                 // Capturar fecha de informe si estamos dentro de un cultivo
@@ -598,6 +702,7 @@ object SmartLabFormatter {
                 pendingAnalyteDef = null
                 pendingAnalyteRawName = null
                 lastSerologyKey = null
+                lastParsedAnalyteKey = null
                 continue
             }
 
@@ -609,11 +714,16 @@ object SmartLabFormatter {
                 }
                 currentSection = sectionChange.first
                 sectionChange.second?.let { gasSampleType = it }
-                if (currentSection == ParseSection.ORINA) hasUrineExam = true
+                if (currentSection == ParseSection.ORINA &&
+                    (norm.contains("orina completa") || norm.contains("examen de orina") || norm.contains("sedimento"))
+                ) {
+                    hasUrineExam = true
+                }
                 if (currentSection == ParseSection.FROTIS) hasFrotisExam = true
                 pendingAnalyteDef = null
                 pendingAnalyteRawName = null
                 lastSerologyKey = null
+                lastParsedAnalyteKey = null
                 if (isPureSectionHeader(norm)) continue
             }
 
@@ -640,6 +750,7 @@ object SmartLabFormatter {
                 if (frotisItem != null) {
                     hasFrotisExam = true
                     frotisFindings.add(frotisItem)
+                    lastParsedAnalyteKey = null
                     continue
                 }
             }
@@ -649,12 +760,14 @@ object SmartLabFormatter {
                 val urinaryElec = parseUrinaryElectrolyteInOrinaSection(trimmed, norm, gasSampleType)
                 if (urinaryElec != null) {
                     analytes[urinaryElec.definition.key] = urinaryElec
+                    lastParsedAnalyteKey = urinaryElec.definition.key
                     continue
                 }
                 val urineItem = parseUrineLine(trimmed, norm)
                 if (urineItem != null) {
                     hasUrineExam = true
                     urineFindings.add(urineItem)
+                    lastParsedAnalyteKey = null
                     continue
                 }
             }
@@ -674,6 +787,7 @@ object SmartLabFormatter {
                 val parsedPending = parseAnalyteLine(combined, currentSection, gasSampleType)
                 if (parsedPending != null) {
                     analytes[parsedPending.definition.key] = parsedPending
+                    lastParsedAnalyteKey = parsedPending.definition.key
                     lastSerologyKey = if (parsedPending.definition.profile == LabProfile.REUMATO_SEROLOGIA) {
                         parsedPending.definition.key
                     } else null
@@ -687,6 +801,7 @@ object SmartLabFormatter {
             val parsed = parseAnalyteLine(trimmed, currentSection, gasSampleType)
             if (parsed != null) {
                 analytes[parsed.definition.key] = parsed
+                lastParsedAnalyteKey = parsed.definition.key
                 lastSerologyKey = if (parsed.definition.profile == LabProfile.REUMATO_SEROLOGIA) {
                     parsed.definition.key
                 } else null
@@ -783,11 +898,11 @@ object SmartLabFormatter {
             "CREA", "VFG", "BUN", "UREA",
             "NA", "K", "CL",
             "GLI", "AC_URICO", "CA", "P", "MG", "PROT", "ALB", "LDH", "LACTATO",
-            "BT", "BD", "BI", "GOT", "GPT", "GGT", "FA",
-            "COLT", "HDL", "LDL", "VLDL", "TG",
+            "BT", "BD", "BI", "GOT", "GPT", "IND_GOT_GPT", "GGT", "FA",
+            "COLT", "HDL", "LDL", "VLDL", "NO_HDL", "TG",
             "TP", "INR", "TTPA", "FIB", "DD",
             "FE", "SAT", "TIBC", "UIBC", "FERRITINA",
-            "VIT_D", "PTH", "TSH", "T4L", "T4", "T3", "HBA1C",
+            "VIT_D", "PTH", "TSH", "T4L", "T4", "T3", "HBA1C", "VIT_B12",
             "PCR", "VHS", "PCT",
             "ANA", "ANTI_DNA", "ENA", "FR", "ANTI_CCP", "ANCA", "C3", "C4"
         )
@@ -818,8 +933,8 @@ object SmartLabFormatter {
         // Bloque compacto de Gases en Sangre: GSV/GSA (pH 7.36, pCO2 48.3, ...)
         formatGasesCompact(report, options)?.let { parts.add(it) }
 
-        // Electrolitos urinarios si existen
-        listOf("NAU", "KU", "CLU").forEach { uKey ->
+        // Química y electrolitos urinarios si existen
+        listOf("MICROALB", "CREAU", "RAC", "NAU", "KU", "CLU").forEach { uKey ->
             val item = a[uKey]
             if (item != null && (!options.onlyAltered || item.isAbnormal)) {
                 parts.add(formatCompactAnalyte(item, options.includeUnits))
@@ -897,18 +1012,21 @@ object SmartLabFormatter {
                     }
                 }
                 LabProfile.ORINA -> {
-                    val urinaryElec = listOfNotNull(
+                    val urinaryChemistry = listOfNotNull(
+                        report.analytes["MICROALB"],
+                        report.analytes["CREAU"],
+                        report.analytes["RAC"],
                         report.analytes["NAU"],
                         report.analytes["KU"],
                         report.analytes["CLU"]
                     ).filter { !options.onlyAltered || it.isAbnormal }
 
                     val urineText = formatUrineStructured(report, options.onlyAltered)
-                    if (urineText != null || urinaryElec.isNotEmpty()) {
+                    if (urineText != null || urinaryChemistry.isNotEmpty()) {
                         val sb = StringBuilder("${profile.title}:")
-                        if (urinaryElec.isNotEmpty()) {
-                            sb.append("\n  Electrolitos urinarios: ")
-                            sb.append(urinaryElec.joinToString(" · ") { formatStructuredAnalyte(it, options.includeUnits) })
+                        if (urinaryChemistry.isNotEmpty()) {
+                            sb.append("\n  Orina aislada / química urinaria: ")
+                            sb.append(urinaryChemistry.joinToString(" · ") { formatStructuredAnalyte(it, options.includeUnits) })
                         }
                         if (urineText != null) {
                             sb.append("\n").append(urineText)
@@ -1266,8 +1384,18 @@ object SmartLabFormatter {
         val region = line.substring(hintMatch.range.first.coerceAtMost(line.length))
         val m = dateTimeRegex.find(region) ?: return null
         val date = normalizeDate(m.groupValues[1]) ?: return null
-        val time = m.groupValues[2].takeIf { it.isNotBlank() }
+        val time = m.groupValues[2].takeIf { it.isNotBlank() }?.let { rawTime ->
+            val colon = rawTime.indexOf(':')
+            if (colon > 0) "${rawTime.substring(0, colon).padStart(2, '0')}:${rawTime.substring(colon + 1)}" else rawTime
+        }
         return date to time
+    }
+
+    private fun isSecondarySiUnitLine(norm: String): Boolean {
+        return Regex(
+            """^(?:mmol/l|ukat/l|µkat/l|umol/l|µmol/l|pmol/l|g/l|mg/dl|u/l|g/dl|ug/l|ui/l|uui/ml|ng/dl|pg/ml|%)\b""",
+            RegexOption.IGNORE_CASE
+        ).containsMatchIn(norm)
     }
 
     private fun normalizeDate(rawDate: String): String? {
@@ -1366,11 +1494,12 @@ object SmartLabFormatter {
 
         if (matchedDef == null) return null
 
-        // Aislar electrolitos en sección Orina, y promover Lactato a Gases si estamos en sección Gases
+        // Aislar analitos en sección Orina, y promover Lactato a Gases si estamos en sección Gases
         var effectiveDef = when {
             section == ParseSection.ORINA && matchedDef.key == "NA" -> definitions.first { it.key == "NAU" }
             section == ParseSection.ORINA && matchedDef.key == "K" -> definitions.first { it.key == "KU" }
             section == ParseSection.ORINA && matchedDef.key == "CL" -> definitions.first { it.key == "CLU" }
+            section == ParseSection.ORINA && matchedDef.key == "CREA" -> definitions.first { it.key == "CREAU" }
             section == ParseSection.GASES && matchedDef.key == "LACTATO" ->
                 matchedDef.copy(key = "GAS_LACTATO", profile = LabProfile.GASES)
             else -> matchedDef
@@ -1390,8 +1519,21 @@ object SmartLabFormatter {
             return parseQualitativeAnalyte(effectiveDef, remainder)
         }
 
-        val flagDirection = detectFlagDirection(remainder)
-        val cleanForValue = remainder
+        // Extraer unidad si precede al resultado (formato tabular UC CHRISTUS: "Glucosa mg/dL 95 [ 70 - 99 ]")
+        val preUnitRegex = Regex(
+            """^(mg/g\s*crea|mg/g|mEq/L|mmol/L|mg/dL|g/dL|g/L|µUI/mL|uUI/mL|mUI/L|ng/mL|ng/dL|pg/mL|µg/dL|ug/dL|U/L|UI/L|UI/mL|mmHg|mL/min(?:/1\.73m[²2])?|mm/h|seg|segundos|fL|pg|/µL|/uL|/mm3|x10\^3/uL|x10\^6/uL|%)(?=\s|$)""",
+            RegexOption.IGNORE_CASE
+        )
+        val preUnitMatch = preUnitRegex.find(remainder)
+        val preUnit = preUnitMatch?.groupValues?.get(1)?.trim()
+        val afterPreUnit = if (preUnitMatch != null) {
+            remainder.substring(preUnitMatch.range.last + 1).trim()
+        } else {
+            remainder
+        }
+
+        val flagDirection = detectFlagDirection(afterPreUnit)
+        val cleanForValue = afterPreUnit
             .replace(Regex("""^(\*|\[[HL]\]|\([HL]\)|[↑↓])\s*"""), "")
             .trim()
 
@@ -1415,15 +1557,17 @@ object SmartLabFormatter {
 
         val afterNumber = cleanForValue.substring(valueMatch.range.last + 1).trim()
         val afterNumberNorm = normalizeText(afterNumber)
+        val preUnitNorm = preUnit?.let { normalizeText(it) } ?: ""
 
         val hasThousandUnit = Regex(
             """^(?:\*|x|×)?\s*(?:10\^3|10³|10\*3|k/u?l|k/mm3|mil/u?l|mil/mm3)\b""",
             RegexOption.IGNORE_CASE
-        ).containsMatchIn(afterNumberNorm)
+        ).containsMatchIn(afterNumberNorm) || preUnitNorm.contains("10^3")
 
-        val hasPercentUnit = afterNumber.startsWith("%")
+        val hasPercentUnit = afterNumber.startsWith("%") || preUnitNorm == "%"
         val hasAbsoluteCountUnit = hasThousandUnit ||
-            Regex("""^(/ul|/µl|/mm3|cel/ul|cel/mm3)\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm)
+            Regex("""^(/ul|/µl|/mm3|cel/ul|cel/mm3)\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm) ||
+            preUnitNorm in setOf("/ul", "/mm3")
 
         if (effectiveDef.key == "NEUT" && !hasPercentUnit && hasAbsoluteCountUnit) {
             effectiveDef = definitions.first { it.key == "RAN" }
@@ -1435,21 +1579,31 @@ object SmartLabFormatter {
             ?: return null
 
         val isTpSeconds = effectiveDef.key == "TP" &&
-            Regex("""^(s|seg|segundos)\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm)
-        val isMmolUnit = Regex("""^mmol/l\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm)
+            (Regex("""^(s|seg|segundos)\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm) ||
+                preUnitNorm in setOf("s", "seg", "segundos"))
+        val isMmolUnit = Regex("""^mmol/l\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm) ||
+            preUnitNorm == "mmol/l"
+        val isUreaGl = effectiveDef.key == "UREA" &&
+            (Regex("""^g/l\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm) || preUnitNorm == "g/l")
         val isLactateMgDl = (effectiveDef.key == "LACTATO" || effectiveDef.key == "GAS_LACTATO") &&
-            Regex("""^mg/dl\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm)
+            (Regex("""^mg/dl\b""", RegexOption.IGNORE_CASE).containsMatchIn(afterNumberNorm) || preUnitNorm == "mg/dl")
 
         val unit = when {
             isTpSeconds -> "seg"
             effectiveDef.key == "TP" && hasPercentUnit -> "%"
+            isUreaGl -> "g/L"
             (effectiveDef.key == "GAS_HCO3" || effectiveDef.key == "GAS_EB") && isMmolUnit -> "mmol/L"
             isLactateMgDl -> "mg/dL"
+            preUnit != null && preUnitNorm == "mg/g crea" -> "mg/g Crea"
+            preUnit != null && effectiveDef.defaultUnit.isNotEmpty() -> normalizeUnitDisplay(preUnit)
             else -> effectiveDef.defaultUnit
         }
 
         val rowRef = extractReferenceRange(afterNumber)
-        val effectiveDefaultRange = resolveGasDefaultRange(effectiveDef, gasSampleType, isLactateMgDl)
+        val effectiveDefaultRange = when {
+            isUreaGl -> 0.15 to 0.45
+            else -> resolveGasDefaultRange(effectiveDef, gasSampleType, isLactateMgDl)
+        }
         val status = evaluateNumericStatus(
             def = effectiveDef,
             value = rawScaleValue,
@@ -1579,16 +1733,21 @@ object SmartLabFormatter {
 
     private fun stripTrailingHistoricalResult(line: String): String {
         var result = line.trim()
+        // Ej: "[ 18 21/02/22 8:56 ]" o "3.15 (21/11/2026)"
         result = result.replace(
-            Regex("""\s+(?:[<>]=?\s*)?[+-]?\d+(?:[.,]\d+)?\s*[\[(]\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}(?:\s+\d{1,2}:\d{2})?\s*[\])]\s*$"""),
+            Regex("""\s*[\[(]\s*(?:[<>]=?\s*)?[+-]?\d+(?:[.,]\d+)?\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?\s*[\])]\s*$"""),
             ""
         )
         result = result.replace(
-            Regex("""\s*[\[(]\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}(?:\s+\d{1,2}:\d{2})?\s*[\])]\s*$"""),
+            Regex("""\s+(?:[<>]=?\s*)?[+-]?\d+(?:[.,]\d+)?\s*[\[(]\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?\s*[\])]\s*$"""),
             ""
         )
         result = result.replace(
-            Regex("""\s+(?:[<>]=?\s*)?[+-]?\d+(?:[.,]\d+)?\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\s*$"""),
+            Regex("""\s*[\[(]\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?\s*[\])]\s*$"""),
+            ""
+        )
+        result = result.replace(
+            Regex("""\s+(?:[<>]=?\s*)?[+-]?\d+(?:[.,]\d+)?\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?\s*$"""),
             ""
         )
         return result.trim()
@@ -1600,7 +1759,7 @@ object SmartLabFormatter {
         do {
             prev = r
             r = r.replace(Regex("""^\([^)]{1,36}\)\s*"""), "")
-                .replace(Regex("""^(?:mdrd[-\s]*4|mdrd|ckd[-\s]*epi(?:\s*2021|\s*2009)?|schwartz)\b""", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("""^(?:calculado\*?|mdrd[-\s]*4|mdrd|ckd[-\s]*epi(?:\s*2021|\s*2009)?|schwartz)\b\*?""", RegexOption.IGNORE_CASE), "")
                 .trim()
                 .removePrefix(":")
                 .removePrefix("-")
@@ -1609,22 +1768,65 @@ object SmartLabFormatter {
         return r
     }
 
+    private fun normalizeUnitDisplay(rawUnit: String): String {
+        return when (normalizeText(rawUnit)) {
+            "mg/dl" -> "mg/dL"
+            "g/dl" -> "g/dL"
+            "g/l" -> "g/L"
+            "u/l" -> "U/L"
+            "ui/l" -> "UI/L"
+            "ui/ml" -> "UI/mL"
+            "uui/ml", "µui/ml" -> "uUI/mL"
+            "ng/dl" -> "ng/dL"
+            "ng/ml" -> "ng/mL"
+            "pg/ml" -> "pg/mL"
+            "ug/dl", "µg/dl" -> "ug/dL"
+            "meq/l" -> "mEq/L"
+            "mmol/l" -> "mmol/L"
+            "mmhg" -> "mmHg"
+            "mg/g crea" -> "mg/g Crea"
+            "/ul", "/µl" -> "/uL"
+            else -> rawUnit.replace('µ', 'u')
+        }
+    }
+
     private fun detectFlagDirection(remainder: String): ValueStatus? {
+        // Ignorar bloques con fechas históricas al buscar marcadores * / H / L
+        val withoutBrackets = remainder.replace(Regex("""\[[^\]]*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}[^\]]*\]"""), " ")
         return when {
-            Regex("""(\[[Hh]\]|\([Hh]\)|\b[Hh]\b|\bALTO\b|↑)""").containsMatchIn(remainder) -> ValueStatus.HIGH
-            Regex("""(\[[Ll]\]|\([Ll]\)|\b[Ll]\b|\bBAJO\b|↓)""").containsMatchIn(remainder) -> ValueStatus.LOW
-            Regex("""(?:^|\s)\*(?:\s|$)""").containsMatchIn(remainder) -> ValueStatus.ABNORMAL
+            Regex("""(\[[Hh]\]|\([Hh]\)|\b[Hh]\b|\bALTO\b|↑)""").containsMatchIn(withoutBrackets) -> ValueStatus.HIGH
+            Regex("""(\[[Ll]\]|\([Ll]\)|\b[Ll]\b|\bBAJO\b|↓)""").containsMatchIn(withoutBrackets) -> ValueStatus.LOW
+            Regex("""(?:^|\s)\*(?:\s|$)""").containsMatchIn(withoutBrackets) -> ValueStatus.ABNORMAL
             else -> null
         }
     }
 
     private fun extractReferenceRange(afterNumber: String): ParsedReferenceRange? {
-        val cleaned = afterNumber
-            .replace(Regex("""^(?:\*|x|×)?\s*(?:10\^3|10³|10\*3|10\^6|10⁶)?\s*(?:mEq/L|mmol/L|mg/dL|g/dL|µUI/mL|uUI/mL|mUI/L|ng/mL|ng/dL|pg/mL|µg/dL|ug/dL|U/L|UI/L|UI/mL|mmHg|mL/min(?:/1\.73m[²2])?|mm/h|seg|segundos|fL|pg|/µL|/uL|/mm3|%)?""", RegexOption.IGNORE_CASE), "")
+        // 1. Si hay bloques entre corchetes [ ... ] (estilo UC CHRISTUS), usar el primero que NO contenga fecha
+        val bracketMatches = Regex("""\[([^\]]+)\]""").findAll(afterNumber).toList()
+        if (bracketMatches.isNotEmpty()) {
+            val dateInsideRegex = Regex("""\d{1,2}[/-]\d{1,2}[/-]\d{2,4}""")
+            val refCandidate = bracketMatches
+                .map { it.groupValues[1].trim() }
+                .firstOrNull { !dateInsideRegex.containsMatchIn(it) }
+                ?: return null
+            return parseRangeFragment(refCandidate)
+        }
+
+        // 2. Sin corchetes: limpiar unidad, fechas y valores históricos antes de buscar rangos
+        val withoutDates = afterNumber
+            .replace(Regex("""\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?\b"""), " ")
+            .replace(Regex("""^(?:\*|x|×)?\s*(?:10\^3|10³|10\*3|10\^6|10⁶)?\s*(?:mg/g\s*crea|mg/g|mEq/L|mmol/L|mg/dL|g/dL|g/L|µUI/mL|uUI/mL|mUI/L|ng/mL|ng/dL|pg/mL|µg/dL|ug/dL|U/L|UI/L|UI/mL|mmHg|mL/min(?:/1\.73m[²2])?|mm/h|seg|segundos|fL|pg|/µL|/uL|/mm3|%)?""", RegexOption.IGNORE_CASE), "")
             .replace(Regex("""[\*\[\]()HLhl↑↓]"""), " ")
             .trim()
 
-        // Rango con signos opcionales: ej. "3.50 - 5.10" o "-2.0 - +2.0" o "-2,0 a +2,0"
+        return parseRangeFragment(withoutDates)
+    }
+
+    private fun parseRangeFragment(fragment: String): ParsedReferenceRange? {
+        val cleaned = fragment.trim()
+        if (cleaned.isEmpty()) return null
+
         val betweenMatch = Regex("""([+-]?\d+(?:[.,]\d+)?)\s*(?:[-–]|a)\s*([+-]?\d+(?:[.,]\d+)?)""", RegexOption.IGNORE_CASE).find(cleaned)
         if (betweenMatch != null) {
             val minStr = betweenMatch.groupValues[1]
@@ -1926,8 +2128,12 @@ object SmartLabFormatter {
             }
         }
 
-        val decimals = (tokenDecimals ?: defaultDecimals).coerceIn(1, 2)
-        val factor = if (decimals == 1) 10.0 else 100.0
+        val decimals = (tokenDecimals ?: defaultDecimals).coerceIn(1, 3)
+        val factor = when (decimals) {
+            1 -> 10.0
+            2 -> 100.0
+            else -> 1000.0
+        }
         val scaled = (value * factor).roundToLong()
         val sign = if (scaled < 0) "-" else ""
         val absScaled = abs(scaled)
