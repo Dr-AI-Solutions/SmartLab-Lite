@@ -242,4 +242,30 @@ class SmartLabFormatterTest {
         assertContains(posStructured, "Escherichia coli")
         assertContains(posStructured, "[Positivo*]")
     }
+
+    @Test
+    fun parsesAllPagesSeparatedByPageMarkersWithoutLosingLaterPages() {
+        val multiPageText = """
+            Toma de Muestra: 16/12/2026 07:30
+            HEMOGRAMA
+            Hemoglobina   12.8   g/dL   12.0 - 16.0
+            Leucocitos    8.50   x10^3/uL  4.0 - 11.0
+            --- PAGINA 2 ---
+            PERFIL BIOQUIMICO Y RENAL
+            Creatinina    1.45 * mg/dL  0.50 - 1.10
+            Sodio         138    mEq/L  135 - 145
+            Potasio       4.2    mEq/L  3.5 - 5.1
+            Cloro         102    mEq/L  98 - 107
+            --- PAGINA 3 ---
+            ORINA COMPLETA
+            Nitritos      Positivo
+            Leucocitos    15-20 /campo
+        """.trimIndent()
+
+        val result = SmartLabFormatter.format(multiPageText)
+        assertEquals(
+            "[16/12/2026 07:30] Hb 12.8 g/dL, Leu 8.500/uL, Crea 1.45 mg/dL*, ELP 138/4.2/102, OC: Nitritos Positivo, Leucocitos 15-20 /campo",
+            result
+        )
+    }
 }

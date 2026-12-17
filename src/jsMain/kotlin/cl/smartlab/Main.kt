@@ -71,10 +71,12 @@ data class LabBatch(
     val id: Long,
     val sourceName: String,
     val pageCount: Int,
+    val totalPages: Int = pageCount,
     val rawText: String,
     val examDate: String,
     val examTime: String,
-    val selected: Boolean = true
+    val selected: Boolean = true,
+    val isPdf: Boolean = true
 )
 
 private val SmartLabColorScheme = lightColorScheme(
@@ -111,6 +113,7 @@ fun SmartLabLiteApp() {
     var nextBatchId by remember { mutableStateOf(1L) }
     var batches by remember { mutableStateOf<List<LabBatch>>(emptyList()) }
     var editingBatchId by remember { mutableStateOf<Long?>(null) }
+    var inspectingBatchId by remember { mutableStateOf<Long?>(null) }
     var pastedText by remember { mutableStateOf("") }
 
     var isDraggingOver by remember { mutableStateOf(false) }
@@ -196,10 +199,12 @@ fun SmartLabLiteApp() {
                                 id = currentId++,
                                 sourceName = item.fileName,
                                 pageCount = item.pageCount,
+                                totalPages = item.totalPages,
                                 rawText = item.text,
                                 examDate = date,
                                 examTime = time,
-                                selected = true
+                                selected = true,
+                                isPdf = true
                             )
                         )
                     }
@@ -222,6 +227,7 @@ fun SmartLabLiteApp() {
     fun clearAllInputs() {
         batches = emptyList()
         editingBatchId = null
+        inspectingBatchId = null
         pastedText = ""
         pdfError = null
         editableOutput = ""
@@ -237,10 +243,12 @@ fun SmartLabLiteApp() {
             id = nextBatchId++,
             sourceName = "Lote manual #${batches.size + 1}",
             pageCount = 1,
+            totalPages = 1,
             rawText = trimmed,
             examDate = date,
             examTime = time,
-            selected = true
+            selected = true,
+            isPdf = false
         )
         batches = batches + newBatch
         pastedText = ""
@@ -278,6 +286,7 @@ fun SmartLabLiteApp() {
                             modifier = Modifier.weight(0.50f).fillMaxHeight(),
                             batches = batches,
                             editingBatchId = editingBatchId,
+                            inspectingBatchId = inspectingBatchId,
                             pastedText = pastedText,
                             isDraggingOver = isDraggingOver,
                             isReadingPdfs = isReadingPdfs,
@@ -291,12 +300,16 @@ fun SmartLabLiteApp() {
                             onToggleEditBatch = { id ->
                                 editingBatchId = if (editingBatchId == id) null else id
                             },
+                            onToggleInspectBatch = { id ->
+                                inspectingBatchId = if (inspectingBatchId == id) null else id
+                            },
                             onUpdateBatch = { updated ->
                                 batches = batches.map { if (it.id == updated.id) updated else it }
                             },
                             onDeleteBatch = { id ->
                                 batches = batches.filterNot { it.id == id }
                                 if (editingBatchId == id) editingBatchId = null
+                                if (inspectingBatchId == id) inspectingBatchId = null
                                 if (batches.isEmpty() && pastedText.isBlank()) {
                                     editableOutput = ""
                                     manuallyEdited = false
@@ -354,6 +367,7 @@ fun SmartLabLiteApp() {
                             modifier = Modifier.fillMaxWidth().heightIn(min = 420.dp, max = 640.dp),
                             batches = batches,
                             editingBatchId = editingBatchId,
+                            inspectingBatchId = inspectingBatchId,
                             pastedText = pastedText,
                             isDraggingOver = isDraggingOver,
                             isReadingPdfs = isReadingPdfs,
@@ -367,12 +381,16 @@ fun SmartLabLiteApp() {
                             onToggleEditBatch = { id ->
                                 editingBatchId = if (editingBatchId == id) null else id
                             },
+                            onToggleInspectBatch = { id ->
+                                inspectingBatchId = if (inspectingBatchId == id) null else id
+                            },
                             onUpdateBatch = { updated ->
                                 batches = batches.map { if (it.id == updated.id) updated else it }
                             },
                             onDeleteBatch = { id ->
                                 batches = batches.filterNot { it.id == id }
                                 if (editingBatchId == id) editingBatchId = null
+                                if (inspectingBatchId == id) inspectingBatchId = null
                                 if (batches.isEmpty() && pastedText.isBlank()) {
                                     editableOutput = ""
                                     manuallyEdited = false
@@ -478,6 +496,7 @@ private fun InputPanel(
     modifier: Modifier,
     batches: List<LabBatch>,
     editingBatchId: Long?,
+    inspectingBatchId: Long?,
     pastedText: String,
     isDraggingOver: Boolean,
     isReadingPdfs: Boolean,
@@ -485,6 +504,7 @@ private fun InputPanel(
     onSelectPdfs: () -> Unit,
     onToggleBatch: (Long, Boolean) -> Unit,
     onToggleEditBatch: (Long) -> Unit,
+    onToggleInspectBatch: (Long) -> Unit,
     onUpdateBatch: (LabBatch) -> Unit,
     onDeleteBatch: (Long) -> Unit,
     onClearAll: () -> Unit,
@@ -591,8 +611,10 @@ private fun InputPanel(
                         BatchCard(
                             batch = batch,
                             isEditing = editingBatchId == batch.id,
+                            isInspectingRaw = inspectingBatchId == batch.id,
                             onToggle = { checked -> onToggleBatch(batch.id, checked) },
                             onToggleEdit = { onToggleEditBatch(batch.id) },
+                            onToggleInspectRaw = { onToggleInspectBatch(batch.id) },
                             onUpdate = onUpdateBatch,
                             onDelete = { onDeleteBatch(batch.id) }
                         )
@@ -659,8 +681,10 @@ private fun InputPanel(
 private fun BatchCard(
     batch: LabBatch,
     isEditing: Boolean,
+    isInspectingRaw: Boolean,
     onToggle: (Boolean) -> Unit,
     onToggleEdit: () -> Unit,
+    onToggleInspectRaw: () -> Unit,
     onUpdate: (LabBatch) -> Unit,
     onDelete: () -> Unit
 ) {
@@ -669,7 +693,7 @@ private fun BatchCard(
         color = if (batch.selected) Color(0xFFF8FAFC) else Color(0xFFF1F5F9),
         border = BorderStroke(
             width = 1.dp,
-            color = if (isEditing) MaterialTheme.colorScheme.primary else Color(0xFFE2E8F0)
+            color = if (isEditing || isInspectingRaw) MaterialTheme.colorScheme.primary else Color(0xFFE2E8F0)
         ),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -693,8 +717,14 @@ private fun BatchCard(
                         .filter { it.isNotBlank() }
                         .joinToString(" ")
                         .ifEmpty { "Sin fecha detectada" }
+                    val pagesLabel = when {
+                        !batch.isPdf -> "Lote manual"
+                        batch.pageCount == batch.totalPages ->
+                            "${batch.pageCount} ${if (batch.pageCount == 1) "página leída" else "páginas leídas"}"
+                        else -> "${batch.pageCount}/${batch.totalPages} páginas leídas"
+                    }
                     Text(
-                        text = "$dateLabel · ${batch.pageCount} pág.",
+                        text = "$dateLabel · $pagesLabel",
                         style = MaterialTheme.typography.labelSmall.copy(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -712,6 +742,54 @@ private fun BatchCard(
                 ) {
                     Text("×", fontSize = 16.sp, color = Color(0xFFB91C1C))
                 }
+            }
+
+            // Enlace discreto para auditar el texto crudo extraído de todas las páginas
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp),
+                horizontalArrangement = Arrangement.Start
+            ) {
+                TextButton(
+                    onClick = onToggleInspectRaw,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                    modifier = Modifier.height(26.dp)
+                ) {
+                    Text(
+                        text = if (isInspectingRaw) {
+                            "Ocultar texto leído del PDF"
+                        } else {
+                            "Ver texto leído del PDF"
+                        },
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            if (isInspectingRaw) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Texto crudo extraído (${batch.pageCount} ${if (batch.pageCount == 1) "página" else "páginas"} · ${batch.rawText.length} caracteres):",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+                OutlinedTextField(
+                    value = batch.rawText.ifBlank { "(Sin texto extraído)" },
+                    onValueChange = {},
+                    readOnly = true,
+                    modifier = Modifier.fillMaxWidth().height(170.dp),
+                    textStyle = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp
+                    ),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFFCBD5E1),
+                        unfocusedBorderColor = Color(0xFFE2E8F0)
+                    )
+                )
             }
 
             if (isEditing) {

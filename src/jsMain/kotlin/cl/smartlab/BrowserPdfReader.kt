@@ -2,6 +2,7 @@ package cl.smartlab
 
 import kotlinx.browser.document
 import kotlinx.browser.window
+import kotlinx.coroutines.await
 import org.khronos.webgl.ArrayBuffer
 import org.khronos.webgl.Uint8Array
 import org.w3c.dom.DragEvent
@@ -10,15 +11,13 @@ import org.w3c.dom.HTMLTextAreaElement
 import org.w3c.dom.events.Event
 import org.w3c.files.File
 import org.w3c.files.FileList
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
 import kotlin.js.Promise
 import kotlin.math.abs
 
 data class PdfExtractionResult(
     val fileName: String,
     val pageCount: Int,
+    val totalPages: Int = pageCount,
     val text: String,
     val error: String? = null
 )
@@ -32,8 +31,8 @@ internal data class PositionedTextItem(
 
 /**
  * Lector de archivos PDF 100% en navegador mediante pdfjs-dist (v3.11.174).
- * Procesa todos los archivos de la selección como lotes independientes y ordena los fragmentos
- * de texto por coordenadas (Y descendente, X ascendente) para reconstruir filas tabulares limpias.
+ * Procesa todas las páginas (1..pdf.numPages) de forma estrictamente secuencial con await(),
+ * ordenando los fragmentos por coordenadas (Y descendente, X ascendente) dentro de cada página.
  */
 object BrowserPdfReader {
 
@@ -64,6 +63,7 @@ object BrowserPdfReader {
                 PdfExtractionResult(
                     fileName = file.name,
                     pageCount = 0,
+                    totalPages = 0,
                     text = "",
                     error = t.message ?: "Error al leer PDF"
                 )
@@ -75,7 +75,9 @@ object BrowserPdfReader {
 
     suspend fun extractTextFromFile(file: File): PdfExtractionResult {
         val pdfjsLib = ensurePdfJs()
-        val arrayBuffer: ArrayBuffer = awaitPromise(file.asDynamic().arrayBuffer().unsafeCast<Promise<ArrayBuffer>>())
+        val arrayBuffer = file.asDynamic().arrayBuffer()
+            .unsafeCast<Promise<ArrayBuffer>>()
+            .await()
         val uint8Data = Uint8Array(arrayBuffer)
 
         val loadingParams = js("({})")
@@ -83,43 +85,68 @@ object BrowserPdfReader {
         loadingParams.useSystemFonts = true
 
         val loadingTask = pdfjsLib.getDocument(loadingParams)
-        val pdfDoc = awaitPromise<dynamic>(loadingTask.promise.unsafeCast<Promise<dynamic>>())
-        val numPages = (pdfDoc.numPages as Number).toInt()
+        val pdfDoc = loadingTask.promise.unsafeCast<Promise<dynamic>>().await()
 
-        val pagesBuilder = StringBuilder()
-        for (pageNumber in 1..numPages) {
-            val page = awaitPromise<dynamic>(pdfDoc.getPage(pageNumber).unsafeCast<Promise<dynamic>>())
-            val textContent = awaitPromise<dynamic>(page.getTextContent().unsafeCast<Promise<dynamic>>())
-            val rawItems = textContent.items.unsafeCast<Array<dynamic>>()
+        try {
+            val totalPages = ((pdfDoc.numPages as? Number)?.toInt()
+                ?: pdfDoc.numPages.unsafeCast<Int>()).coerceAtLeast(0)
 
-            val positioned = ArrayList<PositionedTextItem>(rawItems.size)
-            for (item in rawItems) {
-                val str = (item.str as? String) ?: continue
-                if (str.isBlank()) continue
-                val transform = item.transform.unsafeCast<Array<Number>>()
-                val x = transform[4].toDouble()
-                val y = transform[5].toDouble()
-                val width = (item.width as? Number)?.toDouble() ?: 0.0
-                positioned.add(PositionedTextItem(text = str, x = x, y = y, width = width))
+            val pageTexts = ArrayList<String>(totalPages)
+            var pagesRead = 0
+
+            for (pageNum in 1..totalPages) {
+                val page = pdfDoc.getPage(pageNum).unsafeCast<Promise<dynamic>>().await()
+                try {
+                    val textContent = page.getTextContent().unsafeCast<Promise<dynamic>>().await()
+                    val rawItems = textContent.items.unsafeCast<Array<dynamic>>()
+
+                    val positioned = ArrayList<PositionedTextItem>(rawItems.size)
+                    for (item in rawItems) {
+                        val str = (item.str as? String) ?: continue
+                        if (str.isBlank()) continue
+                        val transform = item.transform ?: continue
+                        val x = (transform[4] as? Number)?.toDouble() ?: continue
+                        val y = (transform[5] as? Number)?.toDouble() ?: continue
+                        val width = (item.width as? Number)?.toDouble() ?: 0.0
+                        positioned.add(PositionedTextItem(text = str, x = x, y = y, width = width))
+                    }
+
+                    val pageText = reconstructTabularLines(positioned)
+                    pagesRead++
+                    if (pageNum > 1) {
+                        pageTexts.add("--- PAGINA $pageNum ---\n$pageText")
+                    } else {
+                        pageTexts.add(pageText)
+                    }
+                } finally {
+                    try {
+                        page.cleanup()
+                    } catch (_: Throwable) {
+                    }
+                }
             }
 
-            val pageText = reconstructTabularLines(positioned)
-            if (pageText.isNotBlank()) {
-                if (pagesBuilder.isNotEmpty()) pagesBuilder.append('\n')
-                pagesBuilder.append(pageText)
+            val combinedText = pageTexts
+                .filter { it.isNotBlank() }
+                .joinToString("\n")
+
+            return PdfExtractionResult(
+                fileName = file.name,
+                pageCount = pagesRead,
+                totalPages = totalPages,
+                text = combinedText
+            )
+        } finally {
+            try {
+                pdfDoc.destroy()
+            } catch (_: Throwable) {
             }
         }
-
-        return PdfExtractionResult(
-            fileName = file.name,
-            pageCount = numPages,
-            text = pagesBuilder.toString()
-        )
     }
 
     /**
      * Reconstruye filas ordenando primero por coordenada Y descendente (arriba hacia abajo)
-     * con tolerancia para desalineaciones leves de la misma fila, y luego por X ascendente.
+     * con tolerancia de ~3.5px para desalineaciones leves de la misma fila, y luego por X ascendente.
      */
     internal fun reconstructTabularLines(items: List<PositionedTextItem>): String {
         if (items.isEmpty()) return ""
@@ -132,7 +159,7 @@ object BrowserPdfReader {
         )
 
         val rows = ArrayList<MutableList<PositionedTextItem>>()
-        val yTolerance = 3.2
+        val yTolerance = 3.5
 
         for (item in sortedByY) {
             val lastRow = rows.lastOrNull()
@@ -289,15 +316,5 @@ object BrowserPdfReader {
             fileList.item(i)?.let { result.add(it) }
         }
         return result
-    }
-
-    private suspend fun <T> awaitPromise(promise: Promise<T>): T = suspendCoroutine { cont ->
-        promise.then(
-            onFulfilled = { value -> cont.resume(value) },
-            onRejected = { err ->
-                val message = err?.asDynamic()?.message as? String ?: err?.toString() ?: "Error desconocido de Promise"
-                cont.resumeWithException(RuntimeException(message))
-            }
-        )
     }
 }
