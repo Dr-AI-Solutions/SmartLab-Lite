@@ -518,4 +518,24 @@ class SmartLabFormatterTest {
         assertContains(aliasesStructured, "Tiroides / Endocrinología: TSH 1.9 uUI/mL")
         assertFalse(aliasesStructured.contains("Otros Exámenes", ignoreCase = true))
     }
+
+    @Test
+    fun normalizesHormonaTiroestimulanteTshWithEllipsisToTiroidesEndocrinologia() {
+        val raw = """
+            Fecha de Toma: 18/12/2026 10:15
+            HORMONA TIROESTIMULANTE (TSH)... 0.55 uUI/mL
+            Tiroxina Libre (FT4)...          1.15 ng/dL
+            Anti-TPO                         18.0 UI/mL
+        """.trimIndent()
+
+        val structured = SmartLabFormatter.format(
+            raw,
+            FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true)
+        )
+        assertContains(structured, "Tiroides / Endocrinología: TSH 0.55 uUI/mL · T4L 1.15 ng/dL · Anti-TPO 18 UI/mL")
+        assertFalse(structured.contains("Otros Exámenes", ignoreCase = true))
+
+        val compact = SmartLabFormatter.format(raw)
+        assertEquals("[18/12/2026 10:15] TSH 0.55 uUI/mL, T4L 1.15 ng/dL, Anti-TPO 18 UI/mL", compact)
+    }
 }

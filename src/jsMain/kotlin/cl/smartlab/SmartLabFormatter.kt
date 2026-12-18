@@ -442,7 +442,17 @@ object SmartLabFormatter {
         AnalyteDefinition("CALCITONINA", "Calcitonina", LabProfile.ENDOCRINO_OSEO, "pg/mL", null, 10.0, false, 1, false, false, false, false,
             listOf("calcitonina")),
         AnalyteDefinition("TSH", "TSH", LabProfile.TIROIDES_ENDOCRINO, "uUI/mL", 0.4, 4.5, false, 3, false, false, false, false,
-            listOf("hormona estimulante de la tiroides", "hormona estimulante de tiroides", "tirotropina", "tirotrofina", "tsh ultrasensible", "tsh basal", "tsh")),
+            listOf(
+                "hormona estimulante de la tiroides",
+                "hormona estimulante de tiroides",
+                "hormona tiroestimulante",
+                "tiroestimulante",
+                "tirotropina",
+                "tirotrofina",
+                "tsh ultrasensible",
+                "tsh basal",
+                "tsh"
+            )),
         AnalyteDefinition("T4L", "T4L", LabProfile.TIROIDES_ENDOCRINO, "ng/dL", 0.8, 1.8, false, 2, false, false, true, false,
             listOf("tiroxina libre", "t4 libre", "t4l", "ft4")),
         AnalyteDefinition("T3L", "T3L", LabProfile.TIROIDES_ENDOCRINO, "pg/mL", 2.3, 4.2, false, 2, false, false, false, false,
@@ -1065,6 +1075,7 @@ object SmartLabFormatter {
             if (pendingAnalyteDef != null) {
                 val combined = "${pendingAnalyteRawName ?: pendingAnalyteDef.shortName} $trimmed"
                 val parsedPending = parseAnalyteLine(combined, currentSection, gasSampleType)
+                    ?: parseAnalyteLine("${pendingAnalyteDef.shortName} $trimmed", currentSection, gasSampleType)
                 if (parsedPending != null) {
                     analytes[parsedPending.definition.key] = parsedPending
                     lastParsedAnalyteKey = parsedPending.definition.key
@@ -1852,10 +1863,11 @@ object SmartLabFormatter {
     }
 
     private fun matchAnalyteHeaderOnly(norm: String): AnalyteDefinition? {
+        val cleanNorm = stripEllipsisAndExtraSpaces(norm)
         for ((alias, def) in aliasToDefinition) {
-            val idx = findAliasAtStart(norm, alias)
+            val idx = findAliasAtStart(cleanNorm, alias)
             if (idx >= 0) {
-                val rest = norm.substring(idx + alias.length)
+                val rest = cleanNorm.substring(idx + alias.length)
                     .replace(Regex("""^\([^)]{1,30}\)"""), "")
                     .trim()
                     .removePrefix(":")
@@ -1863,7 +1875,7 @@ object SmartLabFormatter {
                 if (rest.isEmpty()) return def
             }
         }
-        return null
+        return if (!cleanNorm.any { it.isDigit() }) resolveCanonicalDefinitionByName(cleanNorm) else null
     }
 
     private fun parseAnalyteLine(
@@ -1871,7 +1883,7 @@ object SmartLabFormatter {
         section: ParseSection,
         gasSampleType: String?
     ): ParsedAnalyte? {
-        val lineWithoutHistory = stripTrailingHistoricalResult(rawLine)
+        val lineWithoutHistory = stripEllipsisAndExtraSpaces(stripTrailingHistoricalResult(rawLine))
         val normLine = normalizeText(lineWithoutHistory)
 
         var matchedDef: AnalyteDefinition? = null
@@ -2091,7 +2103,7 @@ object SmartLabFormatter {
         if (nonExamNotePrefixRegex.containsMatchIn(norm)) return null
         if (isPureSectionHeader(norm)) return null
 
-        val lineWithoutHistory = stripTrailingHistoricalResult(rawLine)
+        val lineWithoutHistory = stripEllipsisAndExtraSpaces(stripTrailingHistoricalResult(rawLine))
 
         // Forma A (UC CHRISTUS): Nombre + Unidad + Valor + [Rango opcional]
         val formAMatch = Regex(
@@ -2134,8 +2146,10 @@ object SmartLabFormatter {
                     RegexOption.IGNORE_CASE
                 ).find(lineWithoutHistory) ?: return null
 
-                val cleanName = cleanFallbackExamName(qualMatch.groupValues[1]) ?: return null
-                val def = AnalyteDefinition(
+                val rawQualName = qualMatch.groupValues[1]
+                val canonicalQualDef = resolveCanonicalDefinitionByName(rawQualName)
+                val cleanName = cleanFallbackExamName(rawQualName) ?: return null
+                val def = canonicalQualDef ?: AnalyteDefinition(
                     key = "EXTRA_${normalizeText(cleanName).replace(' ', '_')}",
                     shortName = cleanName,
                     profile = LabProfile.OTROS,
@@ -2147,23 +2161,27 @@ object SmartLabFormatter {
             }
         }
 
-        val cleanName = cleanFallbackExamName(examNameRaw ?: return null) ?: return null
+        val rawName = examNameRaw ?: return null
+        val canonicalDef = resolveCanonicalDefinitionByName(rawName)
+        val cleanName = cleanFallbackExamName(rawName) ?: return null
         val numberStr = rawNumberToken ?: return null
         val numericVal = parseLocalizedNumber(numberStr, false) ?: return null
 
-        val unit = rawUnit?.let { normalizeUnitDisplay(it) } ?: ""
+        val unit = rawUnit?.let { normalizeUnitDisplay(it) } ?: canonicalDef?.defaultUnit ?: ""
         val rowRef = extractReferenceRange(afterNumber)
         val flagDirection = detectFlagDirection(flagSource)
 
+        val effectiveMin = rowRef?.min ?: canonicalDef?.minNormal
+        val effectiveMax = rowRef?.max ?: canonicalDef?.maxNormal
+
         val status = when {
-            rowRef != null && rowRef.min != null && numericVal < rowRef.min && !comparator.startsWith(">") -> ValueStatus.LOW
-            rowRef != null && rowRef.max != null && numericVal > rowRef.max && !comparator.startsWith("<") -> ValueStatus.HIGH
+            effectiveMin != null && numericVal < effectiveMin && !comparator.startsWith(">") -> ValueStatus.LOW
+            effectiveMax != null && numericVal > effectiveMax && !comparator.startsWith("<") -> ValueStatus.HIGH
             flagDirection != null -> flagDirection
             else -> ValueStatus.NORMAL
         }
 
-        val formattedVal = formatDecimal(numericVal, 2, numberStr, preserveFixedDecimals = false)
-        val def = AnalyteDefinition(
+        val def = canonicalDef ?: AnalyteDefinition(
             key = "EXTRA_${normalizeText(cleanName).replace(' ', '_')}",
             shortName = cleanName,
             profile = LabProfile.OTROS,
@@ -2171,6 +2189,12 @@ object SmartLabFormatter {
             minNormal = rowRef?.min,
             maxNormal = rowRef?.max,
             aliases = emptyList()
+        )
+        val formattedVal = formatDecimal(
+            value = numericVal,
+            defaultDecimals = canonicalDef?.decimals ?: 2,
+            rawToken = numberStr,
+            preserveFixedDecimals = canonicalDef?.preserveFixedDecimals ?: false
         )
         return ParsedAnalyte(
             definition = def,
@@ -2184,10 +2208,27 @@ object SmartLabFormatter {
         )
     }
 
-    private fun cleanFallbackExamName(rawName: String): String? {
-        var cleaned = rawName
+    private fun stripEllipsisAndExtraSpaces(text: String): String {
+        return text
+            .replace(Regex("""(?:\.{2,}|…+)"""), " ")
             .replace(Regex("""\s+"""), " ")
             .trim()
+    }
+
+    private fun resolveCanonicalDefinitionByName(rawName: String): AnalyteDefinition? {
+        val norm = normalizeText(stripEllipsisAndExtraSpaces(rawName))
+        return when {
+            norm.contains("tsh") ||
+                norm.contains("tiroestimulante") ||
+                norm.contains("estimulante de la tiroides") ||
+                norm.contains("tirotropina") ||
+                norm.contains("tirotrofina") -> definitions.first { it.key == "TSH" }
+            else -> null
+        }
+    }
+
+    private fun cleanFallbackExamName(rawName: String): String? {
+        var cleaned = stripEllipsisAndExtraSpaces(rawName)
             .trimEnd(':', '-', '*', '.')
             .trim()
         // Quitar sufijo "(Método...)" al final del nombre si existe
@@ -2375,6 +2416,7 @@ object SmartLabFormatter {
             prev = r
             r = r.replace(Regex("""^\([^)]{1,36}\)\s*"""), "")
                 .replace(Regex("""^(?:calculado\*?|mdrd[-\s]*4|mdrd|ckd[-\s]*epi(?:\s*2021|\s*2009)?|schwartz)\b\*?""", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("""^(?:\.{2,}|…+)\s*"""), "")
                 .trim()
                 .removePrefix(":")
                 .removePrefix("-")
