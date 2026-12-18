@@ -566,4 +566,76 @@ class SmartLabFormatterTest {
             compact
         )
     }
+
+    @Test
+    fun filtersAdministrativeNoiseAndClassifiesAllCoagulationTestsUnderCoagulacion() {
+        val raw = """
+            Fecha de Toma: 18/12/2026 11:00
+            Sucursal: Centro Médico Providencia
+            Dirección: Av. Libertador 1234, Santiago
+            Comuna: Providencia   Región: Metropolitana
+            Fono: 223456789   E-mail: contacto@laboratorio.cl   www.laboratorio.cl
+            TP                         84      %        70 - 120
+            INR                        1.08             0.80 - 1.20
+            TTPa                       31.5    seg      22.0 - 38.0
+            Fibrinógeno                340     mg/dL    200 - 400
+            Dímero D                   620     ng/mL  * < 500
+            Tiempo de Trombina         17.2    seg      14.0 - 21.0
+            Antitrombina III           95      %        80 - 120
+            Proteína C                 92      %        70 - 140
+            Proteína S                 85      %        60 - 140
+            Factor VIII                110     %        50 - 150
+            Factor IX                  98      %        50 - 150
+            Factor de von Willebrand   105     %        50 - 160
+            Anticoagulante Lúpico      Negativo
+            Proteína C Reactiva        2.1     mg/L     < 5.0
+            Validado por: TM Juan Pérez
+            Director Técnico: Dr. Carlos Rojas
+            Firma y Timbre: Reg. Superintendencia 44556
+        """.trimIndent()
+
+        val structured = SmartLabFormatter.format(
+            raw,
+            FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true)
+        )
+        assertContains(structured, "Coagulación:")
+        assertContains(structured, "TP 84%")
+        assertContains(structured, "INR 1.08")
+        assertContains(structured, "TTPK 31.5 seg")
+        assertContains(structured, "Fib 340 mg/dL")
+        assertContains(structured, "Dímero D 620 ng/mL* [(A) Alto]")
+        assertContains(structured, "TT 17.2 seg")
+        assertContains(structured, "AT-III 95%")
+        assertContains(structured, "Proteína C 92%")
+        assertContains(structured, "Proteína S 85%")
+        assertContains(structured, "Factor VIII 110%")
+        assertContains(structured, "Factor IX 98%")
+        assertContains(structured, "Factor vW 105%")
+        assertContains(structured, "Ac. Lúpico Negativo")
+        assertContains(structured, "Marcadores Inflamatorios: PCR 2.1 mg/L")
+        assertFalse(structured.contains("Otros Exámenes", ignoreCase = true))
+        assertFalse(structured.contains("Juan Pérez"))
+        assertFalse(structured.contains("Libertador"))
+        assertFalse(structured.contains("1234"))
+        assertFalse(structured.contains("223456789"))
+        assertFalse(structured.contains("Superintendencia"))
+
+        val ttpkFullRaw = """
+            Fecha de Toma: 18/12/2026 11:15
+            Actividad de Protrombina       86    %     70 - 120
+            Tiempo parcial de tromboplastina 28.9 seg  22.0 - 38.0
+            Validado por: T.M. María Soto
+            Calle Los Leones 450, Depto 201, Santiago
+        """.trimIndent()
+
+        val ttpkStructured = SmartLabFormatter.format(
+            ttpkFullRaw,
+            FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true)
+        )
+        assertEquals(
+            "Fecha toma de muestra: 18/12/2026 11:15\nCoagulación: TP 86% · TTPK 28.9 seg",
+            ttpkStructured
+        )
+        assertFalse(ttpkStructured.contains("Otros Exámenes", ignoreCase = true))
+    }
 }

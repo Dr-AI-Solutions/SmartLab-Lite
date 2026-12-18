@@ -378,9 +378,9 @@ object SmartLabFormatter {
 
         // Coagulación
         AnalyteDefinition("TP", "TP", LabProfile.COAGULACION, "%", 70.0, 120.0, false, 0, false, false, false, false,
-            listOf("tiempo de protrombina", "protrombina", "tp")),
+            listOf("actividad de protrombina", "porcentaje de protrombina", "tiempo de protrombina", "tiempo protrombina", "de protrombina", "protrombina", "tp")),
         AnalyteDefinition("INR", "INR", LabProfile.COAGULACION, "", 0.8, 1.2, false, 2, false, false, false, false,
-            listOf("razon normalizada internacional", "inr")),
+            listOf("razon normalizada internacional", "relacion normalizada internacional", "indice internacional normalizado", "international normalized ratio", "inr")),
         AnalyteDefinition("TTPK", "TTPK", LabProfile.COAGULACION, "seg", 22.0, 38.0, false, 1, false, false, false, false,
             listOf(
                 "tiempo de tromboplastina parcial activado",
@@ -389,16 +389,35 @@ object SmartLabFormatter {
                 "tiempo parcial de tromboplastina activada",
                 "tiempo de tromboplastina parcial",
                 "tiempo parcial de tromboplastina",
+                "tiempo de tromboplastina",
                 "tromboplastina parcial",
                 "tiempo parcial de",
+                "tromboplastina",
                 "ttpa",
                 "ttpk",
-                "aptt"
+                "aptt",
+                "ptt"
             )),
+        AnalyteDefinition("TT", "TT", LabProfile.COAGULACION, "seg", 14.0, 21.0, false, 1, false, false, false, false,
+            listOf("tiempo de trombina", "tt")),
         AnalyteDefinition("FIB", "Fib", LabProfile.COAGULACION, "mg/dL", 200.0, 400.0, false, 0, false, false, false, false,
-            listOf("fibrinogeno")),
+            listOf("fibrinogeno funcional", "fibrinogeno clauss", "fibrinogeno")),
         AnalyteDefinition("DD", "Dímero D", LabProfile.COAGULACION, "ng/mL", null, 500.0, false, 0, false, false, false, false,
-            listOf("dimero d", "d-dimero", "dimero-d")),
+            listOf("dimero d cuantitativo", "dimero d", "d-dimero", "d dimero", "dimero-d")),
+        AnalyteDefinition("AT_III", "AT-III", LabProfile.COAGULACION, "%", 80.0, 120.0, false, 0, false, false, false, false,
+            listOf("antitrombina iii", "antitrombina 3", "antitrombina", "at-iii", "at iii", "at3")),
+        AnalyteDefinition("PROT_C", "Proteína C", LabProfile.COAGULACION, "%", 70.0, 140.0, false, 0, false, false, false, false,
+            listOf("proteina c funcional", "proteina c anticoagulante", "actividad de proteina c", "proteina c")),
+        AnalyteDefinition("PROT_S", "Proteína S", LabProfile.COAGULACION, "%", 60.0, 140.0, false, 0, false, false, false, false,
+            listOf("proteina s libre", "proteina s funcional", "proteina s total", "actividad de proteina s", "proteina s")),
+        AnalyteDefinition("FACTOR_VIII", "Factor VIII", LabProfile.COAGULACION, "%", 50.0, 150.0, false, 0, false, false, false, false,
+            listOf("factor viii de la coagulacion", "factor viii", "factor 8")),
+        AnalyteDefinition("FACTOR_IX", "Factor IX", LabProfile.COAGULACION, "%", 50.0, 150.0, false, 0, false, false, false, false,
+            listOf("factor ix de la coagulacion", "factor ix", "factor 9")),
+        AnalyteDefinition("VWF", "Factor vW", LabProfile.COAGULACION, "%", 50.0, 160.0, false, 0, false, false, false, false,
+            listOf("factor de von willebrand", "factor von willebrand", "antigeno von willebrand", "vwf")),
+        AnalyteDefinition("AC_LUPICO", "Ac. Lúpico", LabProfile.COAGULACION, "", null, null, false, 0, true, false, false, false,
+            listOf("anticoagulante lupico", "lupus anticoagulant")),
 
         // Cardíaco / Urgencias / Sepsis / Digestivo
         AnalyteDefinition("TROP_US", "Trop US", LabProfile.CARDIO_URGENCIA, "ng/L", null, 14.0, false, 2, false, false, false, false,
@@ -589,8 +608,6 @@ object SmartLabFormatter {
             listOf("anticardiolipinas igm", "anticardiolipina igm")),
         AnalyteDefinition("ANTI_B2GP1", "Anti-B2GP1", LabProfile.REUMATO_SEROLOGIA, "U/mL", null, 20.0, false, 1, true, false, false, false,
             listOf("anti-beta 2 glicoproteina i", "anti beta 2 glicoproteina i", "beta 2 glicoproteina")),
-        AnalyteDefinition("AC_LUPICO", "Ac. Lúpico", LabProfile.REUMATO_SEROLOGIA, "", null, null, false, 0, true, false, false, false,
-            listOf("anticoagulante lupico", "lupus anticoagulant")),
         AnalyteDefinition("HLA_B27", "HLA-B27", LabProfile.REUMATO_SEROLOGIA, "", null, null, false, 0, true, false, false, false,
             listOf("hla-b27", "hla b27")),
         AnalyteDefinition("CRIOGLOB", "Crioglobulinas", LabProfile.REUMATO_SEROLOGIA, "", null, null, false, 0, true, false, false, false,
@@ -714,9 +731,14 @@ object SmartLabFormatter {
         Regex("""\b(xdr)\b""", RegexOption.IGNORE_CASE) to "XDR"
     )
 
-    // Lista negra estricta de metadatos demográficos y administrativos
+    // Lista negra estricta de metadatos demográficos, personal de validación, direcciones y pie de página
     private val demographicBlacklistRegex = Regex(
-        """\b(f\.?\s*nac|fnac|fecha\s*nac\w*|fecha\s*de\s*nacimiento|nacimiento|edad|sexo|genero|rut|r\.u\.t|run|pasaporte|cedula|orden|solicitud|peticion|protocolo|folio|pagina|telefono|fono|cama|sala|servicio|medico|solicitante|dr\.|dra\.|procedencia|fecha\s*(?:de\s*)?impresion|impreso|paciente|nombre\s*[:\-]|prevision|isapre|fonasa|validado\s*por|director\s*tecnico|bioquimico|tecnologo)\b""",
+        """\b(f\.?\s*nac|fnac|fecha\s*nac\w*|fecha\s*de\s*nacimiento|nacimiento|edad|sexo|genero|r\.?u\.?[tn]|pasaporte|cedula|orden|solicitud|peticion|protocolo|folio|pagina|telefono|fono|fax|cama|sala|servicio|medico(?:\s+jefe)?|solicitante|dr\.|dra\.|procedencia|sucursal|estacion|recepcion|fecha\s*(?:de\s*)?(?:impresion|toma|validacion|recepcion)|(?:^|[^a-z])toma\s+de\s+muestra\b|impreso|paciente|nombre\s*[:\-]|prevision|isapre|fonasa|validado(?:\s+por)?|director\s+tecnico|(?<!perfil\s)bioquimic[oa]|tecnologo|t\.?\s*m\.?(?=\s|$|:|,)|firma|timbre|registro|superintendencia|responsable|direccion|av\.?(?=\s|$)|avenida|calle|pasaje|piso|oficina|depto|comuna|ciudad|region|santiago|e-?mail|correo|nota\s*:)\b|www\.|https?://|@|\bmuestra\s*:""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val addressOrNoiseLineRegex = Regex(
+        """\b(av\.?(?=\s|$)|avenida|calle|pasaje|piso|oficina|depto|departamento|comuna|ciudad|region|santiago|valparaiso|concepcion|vina\s+del\s+mar|direccion|telefono|fono|fax|sucursal|estacion|validado|tecnologo|t\.?\s*m\.?(?=\s|$|:|,)|firma|timbre|registro|superintendencia|responsable|e-?mail|correo)\b|www\.|https?://|@""",
         RegexOption.IGNORE_CASE
     )
 
@@ -1210,7 +1232,7 @@ object SmartLabFormatter {
             "LDH", "LACTATO_ART", "LACTATO_VEN", "LACTATO",
             "BT", "BD", "BI", "GOT", "GPT", "IND_GOT_GPT", "GGT", "FA",
             "COLT", "HDL", "LDL", "VLDL", "NO_HDL", "TG",
-            "TP", "INR", "TTPK", "FIB", "DD",
+            "TP", "INR", "TTPK", "TT", "FIB", "DD", "AT_III", "PROT_C", "PROT_S", "FACTOR_VIII", "FACTOR_IX", "VWF", "AC_LUPICO",
             "TROP_US", "TROP", "NT_PROBNP", "BNP", "CK_MB", "CK", "AMILASA", "LIPASA",
             "FE", "SAT", "TIBC", "UIBC", "TRANSF", "FERRITINA",
             "VIT_D", "PTH", "CALCITONINA", "TSH", "T4L", "T3L", "T4", "T3", "ANTI_TPO", "ANTI_TG",
@@ -1222,7 +1244,7 @@ object SmartLabFormatter {
             "IGG", "IGA", "IGM", "IGE", "EFP", "CD4", "CD8", "CD3", "CD19", "NK",
             "ANA", "ANTI_DNA", "ENA", "ANTI_RO", "ANTI_LA", "ANTI_SM", "ANTI_RNP", "ANTI_SCL70", "ANTI_JO1",
             "FR", "ANTI_CCP", "ANCA", "ANTI_MPO", "ANTI_PR3", "C3", "C4",
-            "ACL_IGG", "ACL_IGM", "ANTI_B2GP1", "AC_LUPICO", "HLA_B27", "CRIOGLOB",
+            "ACL_IGG", "ACL_IGM", "ANTI_B2GP1", "HLA_B27", "CRIOGLOB",
             "QUANTIFERON", "CDIFF_TOX", "CDIFF_GDH", "CDIFF"
         )
 
@@ -1893,6 +1915,7 @@ object SmartLabFormatter {
             val idx = findAliasAtStart(normLine, alias)
             if (idx >= 0) {
                 if (def.key == "LACTATO" && normLine.contains("deshidrogenasa")) continue
+                if (def.key == "PROT_C" && normLine.contains("reactiva")) continue
                 matchedDef = def
                 matchEndIndex = idx + alias.length
                 break
@@ -2101,6 +2124,8 @@ object SmartLabFormatter {
         if (rawLine.length > 140 || norm.length < 4) return null
         if (!norm.first().isLetter()) return null
         if (nonExamNotePrefixRegex.containsMatchIn(norm)) return null
+        if (demographicBlacklistRegex.containsMatchIn(norm)) return null
+        if (addressOrNoiseLineRegex.containsMatchIn(norm)) return null
         if (isPureSectionHeader(norm)) return null
 
         val lineWithoutHistory = stripEllipsisPreservingColumns(stripTrailingHistoricalResult(rawLine))
@@ -2177,6 +2202,16 @@ object SmartLabFormatter {
         val rowRef = extractReferenceRange(afterNumber)
         val flagDirection = detectFlagDirection(flagSource)
 
+        if (canonicalDef == null && unit.isEmpty() && rowRef == null) {
+            val trailingText = afterNumber
+                .replace(Regex("""\[?[HL]\]?|\(?[HL]\)?|\b(?:ALTO|BAJO)\b|\*""", RegexOption.IGNORE_CASE), "")
+                .trim()
+            val nameWords = normalizeText(cleanName).split(' ').filter { it.isNotEmpty() }
+            if (trailingText.any { it.isLetter() } || nameWords.size > 5) {
+                return null
+            }
+        }
+
         val effectiveMin = rowRef?.min ?: canonicalDef?.minNormal
         val effectiveMax = rowRef?.max ?: canonicalDef?.maxNormal
 
@@ -2229,14 +2264,36 @@ object SmartLabFormatter {
 
     private fun resolveCanonicalDefinitionByName(rawName: String): AnalyteDefinition? {
         val norm = normalizeText(stripEllipsisAndExtraSpaces(rawName))
-        return when {
+        val key = when {
             norm.contains("tsh") ||
                 norm.contains("tiroestimulante") ||
                 norm.contains("estimulante de la tiroides") ||
                 norm.contains("tirotropina") ||
-                norm.contains("tirotrofina") -> definitions.first { it.key == "TSH" }
+                norm.contains("tirotrofina") -> "TSH"
+            norm.contains("tiempo parcial de tromboplastina") ||
+                norm.contains("tromboplastina parcial") ||
+                norm.contains("ttpk") ||
+                norm.contains("ttpa") ||
+                norm.contains("aptt") ||
+                Regex("""\bptt\b""").containsMatchIn(norm) ||
+                (norm.contains("tromboplastina") && !norm.contains("protrombina")) -> "TTPK"
+            norm.contains("protrombina") || Regex("""\btp\b""").containsMatchIn(norm) -> "TP"
+            norm.contains("international normalized ratio") ||
+                norm.contains("razon normalizada internacional") ||
+                Regex("""\binr\b""").containsMatchIn(norm) -> "INR"
+            norm.contains("tiempo de trombina") || Regex("""\btt\b""").containsMatchIn(norm) -> "TT"
+            norm.contains("fibrinogeno") -> "FIB"
+            norm.contains("dimero d") || norm.contains("d-dimero") || norm.contains("d dimero") || norm.contains("dimero-d") -> "DD"
+            norm.contains("antitrombina") -> "AT_III"
+            norm.contains("proteina c") && !norm.contains("reactiva") -> "PROT_C"
+            norm.contains("proteina s") -> "PROT_S"
+            norm.contains("factor viii") || norm.contains("factor 8") -> "FACTOR_VIII"
+            norm.contains("factor ix") || norm.contains("factor 9") -> "FACTOR_IX"
+            norm.contains("von willebrand") || Regex("""\bvwf\b""").containsMatchIn(norm) -> "VWF"
+            norm.contains("anticoagulante lupico") || norm.contains("lupus anticoagulant") -> "AC_LUPICO"
             else -> null
         }
+        return key?.let { k -> definitions.first { it.key == k } }
     }
 
     private fun cleanFallbackExamName(rawName: String): String? {
