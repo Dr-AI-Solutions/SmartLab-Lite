@@ -46,6 +46,7 @@ enum class LabProfile(val title: String) {
     COAGULACION("Coagulación"),
     CARDIO_URGENCIA("Cardíaco / Urgencias"),
     FIERRO("Cinética de Fierro"),
+    TIROIDES_ENDOCRINO("Tiroides / Endocrinología"),
     ENDOCRINO_OSEO("Endocrino / Metabolismo Óseo"),
     INFLAMATORIOS("Marcadores Inflamatorios"),
     TUMORALES("Marcadores Tumorales"),
@@ -191,7 +192,7 @@ object SmartLabFormatter {
         AnalyteDefinition("HTO", "Hto", LabProfile.HEMOGRAMA, "%", 36.0, 52.0, false, 1, false, false, false, false,
             listOf("hematocrito", "hto", "hct")),
         AnalyteDefinition("GR", "GR", LabProfile.HEMOGRAMA, "x10^6/uL", 4.0, 6.0, false, 2, false, false, false, false,
-            listOf("recuento de eritrocitos", "eritrocitos", "globulos rojos", "rbc")),
+            listOf("recuento de globulos rojos", "recuento de eritrocitos", "recuento eritrocitos", "eritrocitos totales", "eritrocitos", "globulos rojos", "hematies", "rbc", "gr")),
         AnalyteDefinition("VCM", "VCM", LabProfile.HEMOGRAMA, "fL", 80.0, 100.0, false, 1, false, false, false, false,
             listOf("volumen corpuscular medio", "vcm", "mcv")),
         AnalyteDefinition("HCM", "HCM", LabProfile.HEMOGRAMA, "pg", 27.0, 34.0, false, 1, false, false, false, false,
@@ -201,7 +202,7 @@ object SmartLabFormatter {
         AnalyteDefinition("RDW", "RDW", LabProfile.HEMOGRAMA, "%", 11.5, 15.0, false, 1, false, false, false, false,
             listOf("ancho de distribucion eritrocitaria", "ancho distribucion eritrocitaria", "rdw", "ade")),
         AnalyteDefinition("LEU", "Leu", LabProfile.HEMOGRAMA, "/uL", 4.0, 11.0, true, 0, false, false, false, false,
-            listOf("recuento de leucocitos", "leucocitos", "globulos blancos", "wbc", "leu")),
+            listOf("recuento de leucocitos totales", "recuento de leucocitos", "leucocitos totales", "recuento leucocitos", "leucocitos", "globulos blancos", "wbc", "leu", "gb")),
         AnalyteDefinition("RAN", "RAN", LabProfile.HEMOGRAMA, "/uL", 1.5, 7.5, true, 0, false, false, false, false,
             listOf("recuento absoluto de neutrofilos", "neutrofilos absolutos", "ran", "anc")),
         AnalyteDefinition("NEUT", "Neut", LabProfile.HEMOGRAMA, "%", 40.0, 75.0, false, 1, false, false, false, false,
@@ -325,6 +326,23 @@ object SmartLabFormatter {
             listOf("proteinas totales", "proteina total")),
         AnalyteDefinition("ALB", "Alb", LabProfile.BIOQUIMICO, "g/dL", 3.5, 5.0, false, 1, false, false, false, false,
             listOf("albumina serica", "albumina", "albuminemia")),
+        AnalyteDefinition("GLOB", "Globulinas", LabProfile.BIOQUIMICO, "g/dL", 2.0, 3.5, false, 1, false, false, false, false,
+            listOf("globulinas totales", "globulina total", "globulinas", "globulina")),
+        AnalyteDefinition("IND_ALB_GLOB", "Índice (alb/glob)", LabProfile.BIOQUIMICO, "", 1.0, 2.5, false, 2, false, false, false, false,
+            listOf(
+                "relacion albumina/globulina",
+                "relacion albumina / globulina",
+                "indice albumina/globulina",
+                "indice (albumina/globulina)",
+                "indice (alb/glob)",
+                "indice(alb/glob)",
+                "indice alb/glob",
+                "relacion alb/glob",
+                "relacion a/g",
+                "indice a/g",
+                "alb/glob",
+                "a/g"
+            )),
 
         // Perfil Hepático completo
         AnalyteDefinition("BT", "BT", LabProfile.HEPATICO, "mg/dL", 0.2, 1.2, false, 2, false, false, false, false,
@@ -363,8 +381,20 @@ object SmartLabFormatter {
             listOf("tiempo de protrombina", "protrombina", "tp")),
         AnalyteDefinition("INR", "INR", LabProfile.COAGULACION, "", 0.8, 1.2, false, 2, false, false, false, false,
             listOf("razon normalizada internacional", "inr")),
-        AnalyteDefinition("TTPA", "TTPA", LabProfile.COAGULACION, "seg", 22.0, 38.0, false, 1, false, false, false, false,
-            listOf("tiempo de tromboplastina parcial activado", "tromboplastina parcial", "ttpa", "ttpk", "aptt")),
+        AnalyteDefinition("TTPK", "TTPK", LabProfile.COAGULACION, "seg", 22.0, 38.0, false, 1, false, false, false, false,
+            listOf(
+                "tiempo de tromboplastina parcial activado",
+                "tiempo de tromboplastina parcial activada",
+                "tiempo parcial de tromboplastina activado",
+                "tiempo parcial de tromboplastina activada",
+                "tiempo de tromboplastina parcial",
+                "tiempo parcial de tromboplastina",
+                "tromboplastina parcial",
+                "tiempo parcial de",
+                "ttpa",
+                "ttpk",
+                "aptt"
+            )),
         AnalyteDefinition("FIB", "Fib", LabProfile.COAGULACION, "mg/dL", 200.0, 400.0, false, 0, false, false, false, false,
             listOf("fibrinogeno")),
         AnalyteDefinition("DD", "Dímero D", LabProfile.COAGULACION, "ng/mL", null, 500.0, false, 0, false, false, false, false,
@@ -411,53 +441,53 @@ object SmartLabFormatter {
             listOf("pth intacta", "paratohormona intacta", "paratohormona", "hormona paratiroidea", "pth")),
         AnalyteDefinition("CALCITONINA", "Calcitonina", LabProfile.ENDOCRINO_OSEO, "pg/mL", null, 10.0, false, 1, false, false, false, false,
             listOf("calcitonina")),
-        AnalyteDefinition("TSH", "TSH", LabProfile.ENDOCRINO_OSEO, "uUI/mL", 0.4, 4.5, false, 3, false, false, false, false,
-            listOf("hormona estimulante de la tiroides", "hormona estimulante de tiroides", "tirotrofina", "tsh")),
-        AnalyteDefinition("T4L", "T4L", LabProfile.ENDOCRINO_OSEO, "ng/dL", 0.8, 1.8, false, 2, false, false, true, false,
+        AnalyteDefinition("TSH", "TSH", LabProfile.TIROIDES_ENDOCRINO, "uUI/mL", 0.4, 4.5, false, 3, false, false, false, false,
+            listOf("hormona estimulante de la tiroides", "hormona estimulante de tiroides", "tirotropina", "tirotrofina", "tsh ultrasensible", "tsh basal", "tsh")),
+        AnalyteDefinition("T4L", "T4L", LabProfile.TIROIDES_ENDOCRINO, "ng/dL", 0.8, 1.8, false, 2, false, false, true, false,
             listOf("tiroxina libre", "t4 libre", "t4l", "ft4")),
-        AnalyteDefinition("T3L", "T3L", LabProfile.ENDOCRINO_OSEO, "pg/mL", 2.3, 4.2, false, 2, false, false, false, false,
+        AnalyteDefinition("T3L", "T3L", LabProfile.TIROIDES_ENDOCRINO, "pg/mL", 2.3, 4.2, false, 2, false, false, false, false,
             listOf("triyodotironina libre", "t3 libre", "t3l", "ft3")),
-        AnalyteDefinition("T4", "T4", LabProfile.ENDOCRINO_OSEO, "ug/dL", 4.5, 12.0, false, 1, false, false, false, false,
+        AnalyteDefinition("T4", "T4", LabProfile.TIROIDES_ENDOCRINO, "ug/dL", 4.5, 12.0, false, 1, false, false, false, false,
             listOf("tiroxina total", "t4 total", "t4")),
-        AnalyteDefinition("T3", "T3", LabProfile.ENDOCRINO_OSEO, "ng/dL", 80.0, 200.0, false, 0, false, false, false, false,
+        AnalyteDefinition("T3", "T3", LabProfile.TIROIDES_ENDOCRINO, "ng/dL", 80.0, 200.0, false, 0, false, false, false, false,
             listOf("triyodotironina", "t3 total", "t3")),
-        AnalyteDefinition("ANTI_TPO", "Anti-TPO", LabProfile.ENDOCRINO_OSEO, "UI/mL", null, 34.0, false, 1, false, false, false, false,
+        AnalyteDefinition("ANTI_TPO", "Anti-TPO", LabProfile.TIROIDES_ENDOCRINO, "UI/mL", null, 34.0, false, 1, false, false, false, false,
             listOf("anti-peroxidasa tiroidea", "peroxidasa tiroidea", "anti-tpo", "antitpo")),
-        AnalyteDefinition("ANTI_TG", "Anti-Tg", LabProfile.ENDOCRINO_OSEO, "UI/mL", null, 115.0, false, 1, false, false, false, false,
+        AnalyteDefinition("ANTI_TG", "Anti-Tg", LabProfile.TIROIDES_ENDOCRINO, "UI/mL", null, 115.0, false, 1, false, false, false, false,
             listOf("anti-tiroglobulina", "antitiroglobulina", "anti-tg")),
-        AnalyteDefinition("CORTISOL_AM", "Cortisol AM", LabProfile.ENDOCRINO_OSEO, "ug/dL", 6.0, 23.0, false, 1, false, false, false, false,
+        AnalyteDefinition("CORTISOL_AM", "Cortisol AM", LabProfile.TIROIDES_ENDOCRINO, "ug/dL", 6.0, 23.0, false, 1, false, false, false, false,
             listOf("cortisol matinal", "cortisol am", "cortisol serico am")),
-        AnalyteDefinition("CORTISOL_PM", "Cortisol PM", LabProfile.ENDOCRINO_OSEO, "ug/dL", 3.0, 15.0, false, 1, false, false, false, false,
+        AnalyteDefinition("CORTISOL_PM", "Cortisol PM", LabProfile.TIROIDES_ENDOCRINO, "ug/dL", 3.0, 15.0, false, 1, false, false, false, false,
             listOf("cortisol vespertino", "cortisol pm", "cortisol serico pm")),
         AnalyteDefinition("CORTISOL_U", "Cortisol(U)", LabProfile.ORINA, "ug/24h", 10.0, 100.0, false, 1, false, false, false, false,
             listOf("cortisol libre urinario", "cortisol urinario")),
-        AnalyteDefinition("CORTISOL", "Cortisol", LabProfile.ENDOCRINO_OSEO, "ug/dL", 6.0, 23.0, false, 1, false, false, false, false,
+        AnalyteDefinition("CORTISOL", "Cortisol", LabProfile.TIROIDES_ENDOCRINO, "ug/dL", 6.0, 23.0, false, 1, false, false, false, false,
             listOf("cortisol basal", "cortisol serico", "cortisol")),
-        AnalyteDefinition("ACTH", "ACTH", LabProfile.ENDOCRINO_OSEO, "pg/mL", 7.0, 63.0, false, 1, false, false, false, false,
+        AnalyteDefinition("ACTH", "ACTH", LabProfile.TIROIDES_ENDOCRINO, "pg/mL", 7.0, 63.0, false, 1, false, false, false, false,
             listOf("hormona adrenocorticotropica", "corticotrofina", "corticotropina", "acth")),
-        AnalyteDefinition("INSULINA_POST", "Insulina Post", LabProfile.ENDOCRINO_OSEO, "uUI/mL", null, null, false, 1, false, false, false, false,
+        AnalyteDefinition("INSULINA_POST", "Insulina Post", LabProfile.TIROIDES_ENDOCRINO, "uUI/mL", null, null, false, 1, false, false, false, false,
             listOf("insulina post carga", "insulina post", "insulina 2h", "insulina pp")),
-        AnalyteDefinition("INSULINA", "Insulina", LabProfile.ENDOCRINO_OSEO, "uUI/mL", 2.6, 24.9, false, 1, false, false, false, false,
+        AnalyteDefinition("INSULINA", "Insulina", LabProfile.TIROIDES_ENDOCRINO, "uUI/mL", 2.6, 24.9, false, 1, false, false, false, false,
             listOf("insulina basal", "insulina en ayunas", "insulina")),
-        AnalyteDefinition("PEPTIDO_C", "Péptido C", LabProfile.ENDOCRINO_OSEO, "ng/mL", 0.8, 3.8, false, 2, false, false, false, false,
+        AnalyteDefinition("PEPTIDO_C", "Péptido C", LabProfile.TIROIDES_ENDOCRINO, "ng/mL", 0.8, 3.8, false, 2, false, false, false, false,
             listOf("peptido c", "c-peptide")),
-        AnalyteDefinition("PRL", "PRL", LabProfile.ENDOCRINO_OSEO, "ng/mL", 4.0, 23.0, false, 1, false, false, false, false,
+        AnalyteDefinition("PRL", "PRL", LabProfile.TIROIDES_ENDOCRINO, "ng/mL", 4.0, 23.0, false, 1, false, false, false, false,
             listOf("prolactina", "prl")),
-        AnalyteDefinition("LH", "LH", LabProfile.ENDOCRINO_OSEO, "mUI/mL", null, null, false, 1, false, false, false, false,
+        AnalyteDefinition("LH", "LH", LabProfile.TIROIDES_ENDOCRINO, "mUI/mL", null, null, false, 1, false, false, false, false,
             listOf("hormona luteinizante", "lh")),
-        AnalyteDefinition("FSH", "FSH", LabProfile.ENDOCRINO_OSEO, "mUI/mL", null, null, false, 1, false, false, false, false,
+        AnalyteDefinition("FSH", "FSH", LabProfile.TIROIDES_ENDOCRINO, "mUI/mL", null, null, false, 1, false, false, false, false,
             listOf("hormona foliculo estimulante", "fsh")),
-        AnalyteDefinition("ESTRADIOL", "Estradiol", LabProfile.ENDOCRINO_OSEO, "pg/mL", null, null, false, 1, false, false, false, false,
+        AnalyteDefinition("ESTRADIOL", "Estradiol", LabProfile.TIROIDES_ENDOCRINO, "pg/mL", null, null, false, 1, false, false, false, false,
             listOf("estradiol")),
-        AnalyteDefinition("TESTOSTERONA_L", "Testosterona L", LabProfile.ENDOCRINO_OSEO, "pg/mL", null, null, false, 1, false, false, false, false,
+        AnalyteDefinition("TESTOSTERONA_L", "Testosterona L", LabProfile.TIROIDES_ENDOCRINO, "pg/mL", null, null, false, 1, false, false, false, false,
             listOf("testosterona libre")),
-        AnalyteDefinition("TESTOSTERONA", "Testosterona", LabProfile.ENDOCRINO_OSEO, "ng/dL", null, null, false, 1, false, false, false, false,
+        AnalyteDefinition("TESTOSTERONA", "Testosterona", LabProfile.TIROIDES_ENDOCRINO, "ng/dL", null, null, false, 1, false, false, false, false,
             listOf("testosterona total", "testosterona")),
-        AnalyteDefinition("DHEAS", "DHEA-S", LabProfile.ENDOCRINO_OSEO, "ug/dL", null, null, false, 1, false, false, false, false,
+        AnalyteDefinition("DHEAS", "DHEA-S", LabProfile.TIROIDES_ENDOCRINO, "ug/dL", null, null, false, 1, false, false, false, false,
             listOf("dehidroepiandrosterona sulfato", "dehidroepiandrosterona", "dhea-s")),
-        AnalyteDefinition("IGF1", "IGF-1", LabProfile.ENDOCRINO_OSEO, "ng/mL", null, null, false, 1, false, false, false, false,
+        AnalyteDefinition("IGF1", "IGF-1", LabProfile.TIROIDES_ENDOCRINO, "ng/mL", null, null, false, 1, false, false, false, false,
             listOf("somatomedina c", "igf-1")),
-        AnalyteDefinition("HBA1C", "HbA1c", LabProfile.ENDOCRINO_OSEO, "%", 4.0, 5.7, false, 1, false, false, false, false,
+        AnalyteDefinition("HBA1C", "HbA1c", LabProfile.TIROIDES_ENDOCRINO, "%", 4.0, 5.7, false, 1, false, false, false, false,
             listOf("hemoglobina glicosilada", "hba1c", "a1c")),
         AnalyteDefinition("VIT_B12", "Vit B12", LabProfile.ENDOCRINO_OSEO, "pg/mL", 197.0, 771.0, false, 0, false, false, false, false,
             listOf("vitamina b12", "vit. b12", "vit b12", "cianocobalamina", "b12")),
@@ -620,7 +650,7 @@ object SmartLabFormatter {
     private val ironKineticsKeys = listOf("FE", "SAT", "TIBC", "UIBC", "TRANSF", "FERRITINA")
 
     private val clinicalUnitPattern =
-        """mg/g\s*crea|mg/g|mOsm/kg|mOsm/L|mEq/L|mmol/L|mg/dL|mg/L|g/dL|g/L|µUI/mL|uUI/mL|mUI/L|µmol/L|umol/L|pmol/L|ng/mL|ng/dL|ng/L|pg/mL|µg/dL|ug/dL|µg/mL|ug/mL|µg/L|ug/L|U/mL|U/L|UI/mL|UI/L|mmHg|mL/min(?:/1\.73m[²2])?|mm/h|seg|segundos|fL|pg|/µL|/uL|/mm3|x10\^3/uL|x10\^6/uL|%"""
+        """mg/g\s*crea|mg/g|mOsm/kg|mOsm/L|mEq/L|mmol/L|mg/dL|mg/L|g/dL|g/L|µUI/mL|uUI/mL|mUI/L|µmol/L|umol/L|pmol/L|ng/mL|ng/dL|ng/L|pg/mL|µg/dL|ug/dL|µg/mL|ug/mL|µg/L|ug/L|U/mL|U/L|UI/mL|UI/L|mmHg|mL/min(?:/1\.73m[²2])?|mm/h|seg|segundos|fL|pg|/µL|/uL|/mm3|x10\^3/[uµ]L|10\^3/[uµ]L|x10\^6/[uµ]L|10\^6/[uµ]L|%"""
 
     private val preUnitRegex = Regex("""^($clinicalUnitPattern)(?=\s|$)""", RegexOption.IGNORE_CASE)
 
@@ -853,6 +883,25 @@ object SmartLabFormatter {
                 ) {
                     val restAfterTiempoDe = trimmed.substring(trimmed.indexOf("de", ignoreCase = true) + 2).trim()
                     trimmed = "Tiempo de Protrombina $restAfterTiempoDe"
+                    norm = normalizeText(trimmed)
+                    lineIdx = lookIdx + 1
+                } else if (norm.startsWith("tiempo parcial de") &&
+                    !norm.contains("tromboplastina") &&
+                    nextNorm.contains("tromboplastina")
+                ) {
+                    val restAfterTiempoParcialDe = trimmed
+                        .replaceFirst(Regex("""^tiempo\s+parcial\s+de\b:?""", RegexOption.IGNORE_CASE), "")
+                        .trim()
+                    val firstLineHasResultOrUnit = restAfterTiempoParcialDe.any { it.isDigit() } ||
+                        preUnitRegex.containsMatchIn(restAfterTiempoParcialDe)
+                    trimmed = if (restAfterTiempoParcialDe.isEmpty() || !firstLineHasResultOrUnit) {
+                        val combinedRest = listOf(nextTrimmed, restAfterTiempoParcialDe)
+                            .filter { it.isNotEmpty() }
+                            .joinToString(" ")
+                        "Tiempo parcial de $combinedRest"
+                    } else {
+                        "Tiempo parcial de tromboplastina $restAfterTiempoParcialDe"
+                    }
                     norm = normalizeText(trimmed)
                     lineIdx = lookIdx + 1
                 } else if (trimmed.endsWith("/") && nextNorm.startsWith("creatinina")) {
@@ -1146,11 +1195,11 @@ object SmartLabFormatter {
             "LEU", "RAN", "NEUT", "BAC", "RAL", "LINF", "MONO", "EOS", "BAS", "PLAQ",
             "CREA", "VFG", "BUN", "UREA",
             "NA", "K", "CL", "ANION_GAP",
-            "GLI", "AC_URICO", "CA", "P", "MG", "PROT", "ALB", "OSM", "AMONIO",
+            "GLI", "AC_URICO", "CA", "P", "MG", "PROT", "ALB", "GLOB", "IND_ALB_GLOB", "OSM", "AMONIO",
             "LDH", "LACTATO_ART", "LACTATO_VEN", "LACTATO",
             "BT", "BD", "BI", "GOT", "GPT", "IND_GOT_GPT", "GGT", "FA",
             "COLT", "HDL", "LDL", "VLDL", "NO_HDL", "TG",
-            "TP", "INR", "TTPA", "FIB", "DD",
+            "TP", "INR", "TTPK", "FIB", "DD",
             "TROP_US", "TROP", "NT_PROBNP", "BNP", "CK_MB", "CK", "AMILASA", "LIPASA",
             "FE", "SAT", "TIBC", "UIBC", "TRANSF", "FERRITINA",
             "VIT_D", "PTH", "CALCITONINA", "TSH", "T4L", "T3L", "T4", "T3", "ANTI_TPO", "ANTI_TG",

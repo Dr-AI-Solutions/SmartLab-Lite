@@ -452,4 +452,70 @@ class SmartLabFormatterTest {
         assertContains(structured, "Marcadores Tumorales:")
         assertContains(structured, "Cinética de Fierro:")
     }
+
+    @Test
+    fun assignsTshWhiteAndRedCellsTtpkAndAlbGlobRatioToCorrectProfilesAndMergesMultilineTtpk() {
+        val raw = """
+            Fecha de Toma: 18/12/2026 09:00
+            Leucocitos totales       7.8     x10^3/uL     4.0 - 11.0
+            Recuento de eritrocitos  4.85    x10^6/uL     4.20 - 5.80
+            Proteínas Totales        7.1     g/dL         6.0 - 8.3
+            Albúmina                 4.3     g/dL         3.5 - 5.0
+            Globulinas               2.8     g/dL         2.0 - 3.5
+            Índice (alb/glob)        1.54                 1.10 - 2.20
+            Tiempo de Protrombina    88      %            70 - 120
+            INR                      1.05                 0.80 - 1.20
+            Tiempo parcial de seg    29.4                 [ 22.0 - 38.0 ]
+            tromboplastina
+            Fibrinógeno              310     mg/dL        200 - 400
+            Tirotropina              2.15    uUI/mL       0.40 - 4.50
+        """.trimIndent()
+
+        val structured = SmartLabFormatter.format(
+            raw,
+            FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true)
+        )
+        assertContains(structured, "Hemograma:")
+        assertContains(structured, "Leu 7.800")
+        assertContains(structured, "GR 4.85 x10^6/uL")
+        assertContains(structured, "Perfil Bioquímico:")
+        assertContains(structured, "PT 7.1 g/dL")
+        assertContains(structured, "Alb 4.3 g/dL")
+        assertContains(structured, "Globulinas 2.8 g/dL")
+        assertContains(structured, "Índice (alb/glob) 1.54")
+        assertContains(structured, "Coagulación:")
+        assertContains(structured, "TP 88%")
+        assertContains(structured, "INR 1.05")
+        assertContains(structured, "TTPK 29.4 seg")
+        assertContains(structured, "Fib 310 mg/dL")
+        assertContains(structured, "Tiroides / Endocrinología:")
+        assertContains(structured, "TSH 2.15 uUI/mL")
+        assertFalse(structured.contains("Otros Exámenes", ignoreCase = true))
+
+        val compact = SmartLabFormatter.format(raw)
+        assertContains(compact, "GR 4.85 x10^6/uL, Leu 7.800")
+        assertContains(compact, "PT 7.1 g/dL, Alb 4.3 g/dL, Globulinas 2.8 g/dL, Índice (alb/glob) 1.54")
+        assertContains(compact, "TP 88%, INR 1.05, TTPK 29.4 seg, Fib 310 mg/dL")
+        assertContains(compact, "TSH 2.15 uUI/mL")
+
+        val aliasesRaw = """
+            Fecha de Toma: 18/12/2026 09:30
+            GB                       6.4     x10^3/uL     4.0 - 11.0
+            Hematíes                 4.50    x10^6/uL     4.00 - 5.50
+            Relación Albúmina/Globulina 1.45              1.10 - 2.20
+            Tiempo parcial de
+            tromboplastina           31.2    seg          22.0 - 38.0
+            Hormona estimulante de la tiroides 1.90 uUI/mL 0.40 - 4.50
+        """.trimIndent()
+
+        val aliasesStructured = SmartLabFormatter.format(
+            aliasesRaw,
+            FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true)
+        )
+        assertContains(aliasesStructured, "Hemograma: Leu 6.400 x10^3/uL · GR 4.5 x10^6/uL")
+        assertContains(aliasesStructured, "Perfil Bioquímico: Índice (alb/glob) 1.45")
+        assertContains(aliasesStructured, "Coagulación: TTPK 31.2 seg")
+        assertContains(aliasesStructured, "Tiroides / Endocrinología: TSH 1.9 uUI/mL")
+        assertFalse(aliasesStructured.contains("Otros Exámenes", ignoreCase = true))
+    }
 }
