@@ -136,7 +136,7 @@ class SmartLabFormatterTest {
 
         val defaultComma = SmartLabFormatter.format(raw)
         assertEquals(
-            "[27/03/2026 08:43] Hb 12.1 g/dL*, Hto 36.8%*, VCM 87 fL, Crea 1.01 mg/dL, OC: Proteínas +",
+            "[27/03/2026 08:43] Hb 12.1 g/dL*, Hto 36.8%*, VCM 87 fL, Crea 1.01 mg/dL, OC: no inflamatoria (Proteínas +)",
             defaultComma
         )
 
@@ -145,7 +145,7 @@ class SmartLabFormatterTest {
             FormatOptions(compactSeparator = CompactSeparator.PIPE)
         )
         assertEquals(
-            "[27/03/2026 08:43] Hb 12.1 g/dL* | Hto 36.8%* | VCM 87 fL | Crea 1.01 mg/dL | OC: Proteínas +",
+            "[27/03/2026 08:43] Hb 12.1 g/dL* | Hto 36.8%* | VCM 87 fL | Crea 1.01 mg/dL | OC: no inflamatoria (Proteínas +)",
             pipe
         )
     }
@@ -264,7 +264,7 @@ class SmartLabFormatterTest {
 
         val result = SmartLabFormatter.format(multiPageText)
         assertEquals(
-            "[16/12/2026 07:30] Hb 12.8 g/dL, Leu 8.500/uL, Crea 1.45 mg/dL*, ELP 138/4.2/102, OC: Nitritos Positivo, Leucocitos 15-20 /campo",
+            "[16/12/2026 07:30] Hb 12.8 g/dL, Leu 8.500/uL, Crea 1.45 mg/dL*, ELP 138/4.2/102, OC: inflamatoria (Nitritos Positivo, Leucocitos 15-20 /campo)",
             result
         )
     }
@@ -371,5 +371,85 @@ class SmartLabFormatterTest {
         assertFalse(compact.contains("200"))
         assertFalse(compact.contains("150"))
         assertFalse(compact.contains("OC: normal"))
+    }
+
+    @Test
+    fun extractsCriticalUrgencyAnalytesAndUnlistedFallbackExams() {
+        val raw = """
+            Toma de Muestra: 18/12/2026 05:30
+            Amonio                   68.0  umol/L  *  11.0 - 35.0
+            Calcio Iónico Arterial   1.04  mmol/L  *  1.12 - 1.32
+            Lactato                  3.40  mmol/L  *  0.50 - 2.20
+            Troponina US             42.5  ng/L    *  < 14.0
+            NT-proBNP                1850  pg/mL   *  < 125
+            CK Total                 410   U/L     *  30 - 200
+            Lipasa                   38    U/L        13 - 60
+            Cistatina C              1.48  mg/L    *  0.55 - 1.15
+            Prealbúmina mg/dL 22 [ 20 - 40 ]
+            Nota: Muestra procesada en equipo de urgencia
+            Método: Quimioluminiscencia
+        """.trimIndent()
+
+        val compact = SmartLabFormatter.format(raw)
+        assertContains(compact, "[18/12/2026 05:30]")
+        assertContains(compact, "Amonio 68 umol/L*")
+        assertContains(compact, "CaI 1.04 mmol/L*")
+        assertContains(compact, "Lactato 3.4 mmol/L*")
+        assertContains(compact, "Trop US 42.5 ng/L*")
+        assertContains(compact, "NT-proBNP 1850 pg/mL*")
+        assertContains(compact, "CK 410 U/L*")
+        assertContains(compact, "Lipasa 38 U/L")
+        assertContains(compact, "Cistatina C 1.48 mg/L*")
+        assertContains(compact, "Prealbúmina 22 mg/dL")
+        assertFalse(compact.contains("Nota"))
+        assertFalse(compact.contains("Quimioluminiscencia"))
+
+        val structured = SmartLabFormatter.format(
+            raw,
+            FormatOptions(format = OutputFormat.STRUCTURED)
+        )
+        assertContains(structured, "Cardíaco / Urgencias:")
+        assertContains(structured, "Otros Exámenes:")
+        assertContains(structured, "Cistatina C 1.48 mg/L* [(A) Alto]")
+        assertContains(structured, "Prealbúmina 22 mg/dL")
+    }
+
+    @Test
+    fun portsPolarisRulesForIronSynthesisInflammatoryUrineSmearAndPipeLines() {
+        val raw = """
+            18/12/2026 08:23 | Amonio | 72 | umol/L | 11 - 35
+            18/12/2026 08:23 | Fierro Sérico | 35 | ug/dL | 50 - 170
+            18/12/2026 08:23 | % Saturación | 11 | % | 20 - 50
+            18/12/2026 08:23 | Ferritina | 14 | ng/mL | 15 - 300
+            CA-125              68.0   U/mL   *  < 35.0
+            Anti-TPO            145.0  UI/mL  *  < 34.0
+            T3 Libre            2.80   pg/mL     2.00 - 4.40
+            ANA                 Positivo 1/320 (Homogéneo)
+            FROTIS SANGUINEO
+            Serie Roja: Anisocitosis moderada con presencia de esquistocitos
+            ORINA COMPLETA
+            Leucocitos: 15-20 /campo
+            Nitritos: Positivo
+            Bacterias: Abundantes
+            Células Epiteliales: Abundantes
+        """.trimIndent()
+
+        val compact = SmartLabFormatter.format(raw)
+        assertContains(compact, "[18/12/2026 08:23]")
+        assertContains(compact, "Amonio 72 umol/L*")
+        assertContains(compact, "Cinética Fe: Fe 35 ug/dL*, %Sat 11%*, Ferritina 14 ng/mL*")
+        assertContains(compact, "CA-125 68 U/mL*")
+        assertContains(compact, "Anti-TPO 145 UI/mL*")
+        assertContains(compact, "T3L 2.8 pg/mL")
+        assertContains(compact, "ANA 1/320 (Homogéneo)*")
+        assertContains(compact, "Frotis: Serie Roja: Anisocitosis moderada con presencia de esquistocitos")
+        assertContains(compact, "OC: inflamatoria (Nitritos Positivo, Leucocitos 15-20 /campo, Bacterias Abundantes) (posible contaminación)")
+
+        val structured = SmartLabFormatter.format(
+            raw,
+            FormatOptions(format = OutputFormat.STRUCTURED)
+        )
+        assertContains(structured, "Marcadores Tumorales:")
+        assertContains(structured, "Cinética de Fierro:")
     }
 }
