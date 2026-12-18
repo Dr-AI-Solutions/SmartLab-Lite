@@ -726,7 +726,7 @@ object SmartLabFormatter {
     )
 
     private val referenceHeaderRegex = Regex(
-        """^(valor(es)?\s+de\s+referencia|v\.?\s*r\.?|rango\s+referencial|intervalo\s+biologico|examen\s+resultado|analisis\s+resultado|prueba\s+resultado)\b""",
+        """^(valor(es)?\s+de\s+referencia|v\.?\s*r\.?|rango\s+referencial|intervalo\s+(?:biologico|de\s+referencia)|resultado\s+unidad|examen\s+resultado|analisis\s+resultado|prueba\s+resultado)\b""",
         RegexOption.IGNORE_CASE
     )
 
@@ -2103,13 +2103,19 @@ object SmartLabFormatter {
         if (nonExamNotePrefixRegex.containsMatchIn(norm)) return null
         if (isPureSectionHeader(norm)) return null
 
-        val lineWithoutHistory = stripEllipsisAndExtraSpaces(stripTrailingHistoricalResult(rawLine))
+        val lineWithoutHistory = stripEllipsisPreservingColumns(stripTrailingHistoricalResult(rawLine))
 
         // Forma A (UC CHRISTUS): Nombre + Unidad + Valor + [Rango opcional]
-        val formAMatch = Regex(
+        // Evitar capturar líneas estándar "Nombre Valor Unidad * Min - Max" donde el nombre capturaría el valor antes de la unidad.
+        val formACandidate = Regex(
             """^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9\s\.\-/()%+]{2,55}?)\s+($clinicalUnitPattern)\s+([*HLhl\[\]()↑↓\s]*?)([<>]=?|[≤≥])?\s*([+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?|[+-]?\d+(?:[.,]\d+)?)\s*(.*)$""",
             RegexOption.IGNORE_CASE
         ).find(lineWithoutHistory)
+        val formAMatch = formACandidate?.takeUnless { match ->
+            val candidateName = match.groupValues[1].trim()
+            Regex("""(?:^|\s)(?:[<>]=?|[≤≥])?\s*[+-]?(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)$""")
+                .containsMatchIn(candidateName)
+        }
 
         var examNameRaw: String? = null
         var rawUnit: String? = null
@@ -2208,9 +2214,15 @@ object SmartLabFormatter {
         )
     }
 
-    private fun stripEllipsisAndExtraSpaces(text: String): String {
+    private fun stripEllipsisPreservingColumns(text: String): String {
         return text
-            .replace(Regex("""(?:\.{2,}|…+)"""), " ")
+            .replace(Regex("""\s*(?:\.{2,}|…+)(?=[^\s\.…])"""), " ")
+            .replace(Regex("""\s*(?:\.{2,}|…+)(?=\s|$)"""), "")
+            .trim()
+    }
+
+    private fun stripEllipsisAndExtraSpaces(text: String): String {
+        return stripEllipsisPreservingColumns(text)
             .replace(Regex("""\s+"""), " ")
             .trim()
     }

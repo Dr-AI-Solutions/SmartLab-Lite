@@ -538,4 +538,32 @@ class SmartLabFormatterTest {
         val compact = SmartLabFormatter.format(raw)
         assertEquals("[18/12/2026 10:15] TSH 0.55 uUI/mL, T4L 1.15 ng/dL, Anti-TPO 18 UI/mL", compact)
     }
+
+    @Test
+    fun extractsActualTshValueBeforeUnitAndRangeInHospitalTabularReport() {
+        val raw = """
+            Procedencia  : UPCA P2 E1
+            Resultado  Unidad  Intervalo de Referencia  Resultados anteriores
+            HORMONA TIROESTIMULANTE (TSH)  0.09  uUI/ml  * 0.55 - 4.78
+            TIROXINA LIBRE (T4L)  0.86  ng/dL  * 0.89 - 1.76
+            Proteína C Reactiva  4.53  mg/dL  * 0.00 - 0.50
+            Cistatina C  1.48  mg/L  * 0.55 - 1.15
+        """.trimIndent()
+
+        val structured = SmartLabFormatter.format(
+            raw,
+            FormatOptions(format = OutputFormat.STRUCTURED, includeUnits = true)
+        )
+        assertContains(structured, "Tiroides / Endocrinología: TSH 0.09 uUI/mL* [(B) Bajo] · T4L 0.86 ng/dL* [(B) Bajo]")
+        assertContains(structured, "Marcadores Inflamatorios: PCR 4.53 mg/dL* [(A) Alto]")
+        assertContains(structured, "Otros Exámenes: Cistatina C 1.48 mg/L* [(A) Alto]")
+        assertFalse(structured.contains("TSH..."))
+        assertFalse(structured.contains("0.55 uUI/mL"))
+
+        val compact = SmartLabFormatter.format(raw)
+        assertEquals(
+            "TSH 0.09 uUI/mL*, T4L 0.86 ng/dL*, PCR 4.53 mg/dL*, Cistatina C 1.48 mg/L*",
+            compact
+        )
+    }
 }
